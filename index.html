@@ -6,7 +6,7 @@
 <title>Paint and Tile Quantity Calculator</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="brand/icon.png">
-<meta name="claude:search" content="A mobile app prototype with one page for paint and one for tiles. Pick a paint colour and tap rooms to paint them, add rooms with sizes, doors and windows, and choose tile sizes like 12 x 12 inches or type your own. It works out litres of paint per colour, boxes of tile with wastage, and a material cost. Crimson top bar with a logo, paint page with colourful splashes, tile page with square mosaics, 3D room previews and a small banner ad slot. Also called a paint estimator or tile box calculator.">
+<meta name="claude:search" content="A mobile app prototype with one page for paint and one for tiles. Pick paint and tile colours or add your own, tap rooms to paint them, add rooms with sizes, doors and windows, and choose tile sizes like 12 x 12 inches or type your own. It works out litres of paint per colour, boxes of tile with wastage, and a material cost. Crimson top bar with a logo, paint page with colourful splashes, tile page with square mosaics, 3D room previews and a small banner ad slot. Also called a paint estimator or tile box calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
@@ -137,13 +137,19 @@ select.sel.sm{width:70px;max-width:none}
 .rch[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .rch[aria-pressed=true]::after{content:"\2713";font-weight:800}
 .pick .btn{justify-self:start}
+.swc.add{display:grid;place-items:center;background:transparent;border:2px dashed var(--mute);color:var(--mute);font-size:26px;font-weight:600;line-height:1}
+.sq .swc{border-radius:5px}
+.dot.sqd{border-radius:2px}
+.btn.sm{min-height:44px;padding:0 14px;background:var(--bg)}
+.row input[type=color]{width:64px;height:44px;padding:2px;border:1px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+.row #cName{width:58%}
 .soon{margin-top:22px;padding:14px 16px;border:2px dashed var(--line);border-radius:22px;display:grid;gap:2px}
 .soon span{color:var(--mute);font-size:14px}
 .tcard{display:grid;gap:8px;margin-bottom:22px}
 .tname{width:100%;font-weight:800;font-size:19px;border-color:transparent!important;background:transparent!important;padding:0 4px}
 .tname:hover,.tname:focus{border-color:var(--line)!important}
 .tsum{position:relative;overflow:hidden;background:var(--can);color:#fff;border-radius:6px;padding:12px 74px 12px 14px;display:grid;gap:2px}
-.tsum::after{content:"";position:absolute;right:10px;top:50%;width:52px;height:52px;transform:translateY(-50%);background:linear-gradient(90deg,var(--can) 2px,transparent 2px) 0 0/13px 13px,linear-gradient(var(--can) 2px,transparent 2px) 0 0/13px 13px,linear-gradient(135deg,#c8693f 50%,#efe8dc 50%)}
+.tsum::after{content:"";position:absolute;right:10px;top:50%;width:52px;height:52px;transform:translateY(-50%);background:linear-gradient(90deg,var(--can) 2px,transparent 2px) 0 0/13px 13px,linear-gradient(var(--can) 2px,transparent 2px) 0 0/13px 13px,var(--tc,#efe8dc)}
 .tsum b{font-size:26px;font-weight:800;font-stretch:78%;line-height:1.1}
 .tsum span{font-size:13px;color:rgba(255,255,255,.8)}
 #copyTxt{width:100%;min-height:130px;margin-top:10px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:14px/1.5 Archivo,system-ui,sans-serif}
@@ -152,7 +158,7 @@ table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:ta
 th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
 th{font-size:13px;color:var(--mute);font-weight:600}tfoot td{font-weight:800;border-bottom:0}
-#toast{position:absolute;left:12px;right:12px;bottom:12px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 6px 16px;border-radius:14px;background:var(--ink);color:var(--bg);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#toast{position:absolute;left:12px;right:12px;bottom:12px;z-index:40;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 6px 16px;border-radius:14px;background:var(--ink);color:var(--bg);box-shadow:0 6px 24px rgba(0,0,0,.25)}
 #toast[hidden]{display:none}
 #toast button{min-height:40px;padding:0 14px;border:0;border-radius:10px;background:var(--acc);color:var(--on-acc);font-weight:700;cursor:pointer}
 .ad{flex:none;display:flex;justify-content:center;padding:6px 12px;background:var(--adbg);border-top:1px solid var(--line)}
@@ -180,7 +186,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}tfoot td{font-weight:800;bor
 .pic{position:relative;height:220px;border-radius:22px;background:var(--card)}
 .pic.sqp{border-radius:6px;background:var(--grid)}
 .pic svg{position:absolute;inset:0;width:100%;height:100%}
-.gl{stroke:#ab9f88;stroke-width:1}.gl.s{stroke-width:.45}
+.gl{stroke-width:1}.gl.s{stroke-width:.45}
 .ed{stroke:rgba(0,0,0,.2);stroke-width:1}.thumb .ed{stroke-width:.5}
 .lb{fill:var(--mute);font:600 13px Archivo,system-ui,sans-serif}
 .swatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:2px}
@@ -209,8 +215,8 @@ th{font-size:13px;color:var(--mute);font-weight:600}tfoot td{font-weight:800;bor
     <h1>Paint and tile quantity calculator</h1>
     <p>Measure each room once. One page works out paint, one works out tiles, and the list puts both together with a cost.</p>
     <ul class="facts">
-      <li><b>Paint</b><span>Pick a colour and tap rooms to paint them. Litres and cans per colour, primer and cost.</span></li>
-      <li><b>Tiles</b><span>Common sizes like 12 × 12 or 10 × 20 inches, or type your own. Boxes, pieces and skirting.</span></li>
+      <li><b>Paint</b><span>Pick a colour or add your own, then tap rooms to paint them. Litres and cans per colour, primer and cost.</span></li>
+      <li><b>Tiles</b><span>Common sizes like 12 × 12 or 10 × 20 inches, or type your own. A colour for each tile. Boxes, pieces and skirting.</span></li>
       <li><b>List</b><span>One shopping list to copy, and a room-by-room table.</span></li>
       <li><b>Ad slot</b><span>One 320 × 50 banner above the tab bar, marked Ad.</span></li>
       <li><b>Next</b><span>Snap a photo of a room and see it in the chosen colours.</span></li>
@@ -327,6 +333,10 @@ const $=q=>document.querySelector(q);
 const K='ptq-v1';
 const SHADES=[['Lotus white','#f2ede3'],['Sunlit yellow','#f5c542'],['Mango','#f28c38'],['Coral','#e8685a'],['Rose pink','#e07fa8'],['Lilac','#9d8bd4'],['Sea blue','#3f9bd0'],['Peacock','#0f7c8c'],['Sage','#93b07f'],['Charcoal','#4a4f57']];
 const CEIL=['Ceiling white','#fbfaf6'];
+const EXTRA=[['Terracotta','#c65d3b'],['Brick red','#9e3b2f'],['Olive','#7d7f3a'],['Mint','#a8d8c0'],['Teal','#2a9d8f'],['Navy','#23395d'],['Powder blue','#b8d4e8'],['Lavender','#cbb8e0'],['Blush','#f2c6c2'],['Peach','#f7b98b'],['Cream','#f3e9cf'],['Beige','#d9c7a7'],['Grey','#9aa0a6'],['Stone','#bdb6aa'],['Forest green','#2f5d3a']];
+const TSHADES=[['Ivory','#efe8dc'],['White marble','#f5f4f1'],['Beige','#e2d2b4'],['Sand','#d6bf94'],['Terracotta','#c8693f'],['Wood brown','#9a6b45'],['Light grey','#c4c7ca'],['Charcoal','#4b4f54'],['Sky blue','#9cc9e6'],['Sea green','#6fb3a5']];
+const TEXTRA=[['Cream marble','#efe3cc'],['Rose marble','#e8c8c0'],['Pearl grey','#d6d8d9'],['Slate','#6b7780'],['Black','#26282b'],['Olive','#8c8a55'],['Cobalt','#2f5fa8'],['Emerald','#2e8b6a'],['Rust','#a5522d'],['Walnut','#6b4a33']];
+const PREV={l:12,w:10,h:10,d:1,n:1,pw:1,pc:1,ft:'A',wt:'',th:0,col:0};
 const CHIPS=[[10,10,250,250],[10,15,250,375],[10,20,250,500],[12,12,300,300],[12,18,300,450],[12,24,300,600],[16,16,400,400],[24,24,600,600],[24,48,600,1200],[32,32,800,800],[32,64,800,1600],[48,48,1200,1200]];
 const SU={in:25.4,cm:10,mm:1,ft:304.8};
 const pcsGuess=(a,b)=>{const m2=a*b/1e6;return Math.max(1,Math.round((m2<=.2?.9:1.44)/m2))};
@@ -344,16 +354,18 @@ function sample(){return{unit:'ft',tab:'paint',brush:1,
   rooms:[mk('Living','Living and dining'),mk('Bedroom','Bedroom 1',{l:13}),mk('Bedroom','Bedroom 2',{w:10,col:6}),mk('Kitchen','Kitchen'),mk('Bathroom','Bathroom 1'),mk('Bathroom','Bathroom 2',{l:7,col:8})],
   paint:{coats:2,cov:120,rate:350},primer:{on:1,coats:1,cov:100,rate:180},
   open:{dw:3,dh:7,ww:4,wh:4},sk:{on:1,h:1/3},
-  tiles:[{id:'A',name:'Main floor',a:600,b:600,w0:24,h0:24,su:'in',box:4,waste:10,rate:60},
-         {id:'B',name:'Bathroom floor',a:300,b:300,w0:12,h0:12,su:'in',box:10,waste:10,rate:45},
-         {id:'C',name:'Bathroom wall',a:300,b:450,w0:12,h0:18,su:'in',box:6,waste:10,rate:40}]}}
+  tiles:[{id:'A',name:'Main floor',a:600,b:600,w0:24,h0:24,su:'in',box:4,waste:10,rate:60,col:0},
+         {id:'B',name:'Bathroom floor',a:300,b:300,w0:12,h0:12,su:'in',box:10,waste:10,rate:45,col:2},
+         {id:'C',name:'Bathroom wall',a:300,b:450,w0:12,h0:18,su:'in',box:6,waste:10,rate:40,col:8}]}}
 let S=null;
 try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
 if(!S||!Array.isArray(S.rooms)||!Array.isArray(S.tiles)||!S.paint)S=sample();
-S.rooms.forEach((r,i)=>{if(typeof r.col!=='number')r.col=[1,5,6,2,0,8][i%6]});
+S.rooms.forEach((r,i)=>{if(typeof r.col!=='number'&&typeof r.col!=='string')r.col=[1,5,6,2,0,8][i%6]});
+S.tiles.forEach((t,i)=>{if(typeof t.col!=='number'&&typeof t.col!=='string')t.col=[0,2,8][i]||0});
 S.tiles.forEach(t=>{if(!SU[t.su]){t.su='mm';t.w0=t.a;t.h0=t.b}});
 if(!['paint','tiles','list'].includes(S.tab))S.tab='paint';
-if(!SHADES[S.brush])S.brush=1;
+if(!Array.isArray(S.custom))S.custom=[];if(!Array.isArray(S.tcustom))S.tcustom=[];
+if(!(typeof S.brush==='number'&&SHADES[S.brush])&&!S.custom.some(c=>c.id===S.brush))S.brush=1;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const M=()=>S.unit==='m';
 const F={len:[1,.3048],cov:[1,1/10.7639],rate:[1,10.7639],sk:[12,304.8],n:[1,1],lit:[1,1],pct:[1,1]};
@@ -366,7 +378,16 @@ const fin=v=>String(+(+v).toFixed(2));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const get=o=>{const[a,b]=o.split(':');return a==='room'?S.rooms.find(r=>r.id===b):a==='tile'?S.tiles.find(t=>t.id===b):S[a]};
 const tileOf=id=>S.tiles.find(t=>t.id===id);
-const shadeOf=r=>SHADES[r.col]||SHADES[0];
+const KIND={paint:{base:SHADES,list:'custom',extra:EXTRA},tile:{base:TSHADES,list:'tcustom',extra:TEXTRA}};
+const parseKey=v=>/^\d+$/.test(String(v))?+v:String(v);
+const allOf=k=>KIND[k].base.map((s,i)=>({key:i,name:s[0],hex:s[1]})).concat(S[KIND[k].list].map(c=>({key:c.id,name:c.name,hex:c.hex})));
+const shadeIn=(k,key)=>{if(typeof key==='number')return KIND[k].base[key]||null;const c=S[KIND[k].list].find(x=>x.id===key);return c?[c.name,c.hex]:null};
+const shadeOf=r=>shadeIn('paint',r.col)||SHADES[0];
+const tshadeOf=t=>shadeIn('tile',t.col)||TSHADES[0];
+const ordOf=k=>typeof k==='number'?k:100+S.custom.findIndex(c=>c.id===k);
+function lighten(hex,f){const n=parseInt(hex.slice(1),16);return '#'+[n>>16&255,n>>8&255,n&255].map(v=>Math.round(v+(255-v)*f).toString(16).padStart(2,'0')).join('')}
+function grout(hex){const n=parseInt(hex.slice(1),16),l=(.299*(n>>16&255)+.587*(n>>8&255)+.114*(n&255))/255;return l>.55?darken(hex,.22):lighten(hex,.3)}
+const swatchBtns=(attr,sel,kind,extra)=>allOf(kind).map(s=>`<button type="button" class="swc" data-${attr}="${s.key}"${extra||''} aria-pressed="${s.key===sel}" aria-label="${esc(s.name)}" style="background:${s.hex}"></button>`).join('')+`<button type="button" class="swc add" data-sheet="colour" data-kind="${kind}"${extra||''} aria-label="Add your own colour">+</button>`;
 const mmLbl=t=>`${Math.round(t.a)} × ${Math.round(t.b)} mm`;
 const sizeLbl=t=>t.su==='mm'?mmLbl(t):`${fin(t.w0)} × ${fin(t.h0)} ${t.su}`;
 const idOf=(o,k)=>(o+'-'+k).replace(/[^\w-]/g,'-');
@@ -400,7 +421,7 @@ $('#splash').innerHTML=[[150,72,46,1,3],[94,130,26,3,7],[196,142,30,4,11],[192,2
 
 function renderForms(){
   document.querySelectorAll('[data-unit]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.unit===S.unit)));
-  $('#brush').innerHTML=SHADES.map((s,i)=>`<button type="button" class="swc" data-brush="${i}" aria-pressed="${S.brush===i}" aria-label="${s[0]}" style="background:${s[1]}"></button>`).join('');
+  $('#brush').innerHTML=swatchBtns('brush',S.brush,'paint');
   $('#sizes').innerHTML=rowNum('open','dw','Door width','len')+rowNum('open','dh','Door height','len')+rowNum('open','ww','Window width','len')+rowNum('open','wh','Window height','len');
   $('#paintSet').innerHTML=rowStep('paint','coats','Coats')+rowNum('paint','cov','Coverage per coat','cov')+rowNum('paint','rate','Rate','lit');
   $('#primerSet').innerHTML=rowSw('primer','on','Include primer')+rowStep('primer','coats','Coats')+rowNum('primer','cov','Coverage per coat','cov')+rowNum('primer','rate','Rate','lit');
@@ -408,6 +429,7 @@ function renderForms(){
     return `<div class="tcard"><input type="text" class="tname" id="t${t.id}-name" aria-label="Tile type name" data-o="${o}" data-k="name" value="${esc(t.name)}">
     <div class="tsum" id="tr-${t.id}"></div>
     <div class="grp">
+      <div class="row col"><span class="rl">Colour: <b id="tcn-${t.id}">${esc(tshadeOf(t)[0])}</b></span><div class="swatches">${swatchBtns('tcol',t.col,'tile',` data-t="${t.id}"`)}</div></div>
       <div class="row col"><span class="rl">Common sizes<small>inches</small></span><div class="szs">${CHIPS.map((z,i)=>`<button type="button" class="sz" data-chip="${i}" data-t="${t.id}" aria-pressed="false">${z[0]} × ${z[1]}</button>`).join('')}</div></div>
       <div class="row wrap"><span class="rl">Your size</span><span class="cs"><input class="num sm" id="t${t.id}-w0" type="number" inputmode="decimal" min="0" step="any" aria-label="Tile width" data-o="${o}" data-k="w0" value="${fin(t.w0)}">×<input class="num sm" id="t${t.id}-h0" type="number" inputmode="decimal" min="0" step="any" aria-label="Tile length" data-o="${o}" data-k="h0" value="${fin(t.h0)}"><select class="sel sm" id="t${t.id}-su" aria-label="Size unit" data-o="${o}" data-k="su">${Object.keys(SU).map(u=>`<option${u===t.su?' selected':''}>${u}</option>`).join('')}</select></span></div>
       ${rowNum(o,'box','Pieces per box','n',1)}${rowNum(o,'waste','Wastage','pct',1)}${rowNum(o,'rate','Rate','rate')}
@@ -436,9 +458,9 @@ function calc(){
     if(r.wt&&(+r.th||0)>h)warn='Tiled height is more than the room height, so tiles are counted up to the ceiling.';
     else if(r.pw&&gross>0&&open>gross)warn='Doors and windows add up to more than the wall area. Check the counts or the sizes.';
     return{r,l,w,wall,ceil,floor,wtile,skirt,warn}});
-  const G=new Map(),add=(key,sh,a)=>{if(!(a>0))return;const g=G.get(key)||{key,name:sh[0],hex:sh[1],a:0};g.a+=a;G.set(key,g)};
-  rows.forEach(x=>{add('c'+x.r.col,shadeOf(x.r),x.wall);add('ceil',CEIL,x.ceil)});
-  const groups=[...G.values()].sort((a,b)=>a.key<b.key?-1:1).map(g=>{const L=P.cov>0?g.a*coats/P.cov:0;return{...g,L,pk:packs(L)}});
+  const G=new Map(),add=(key,sh,a,o)=>{if(!(a>0))return;const g=G.get(key)||{key,name:sh[0],hex:sh[1],a:0,o};g.a+=a;G.set(key,g)};
+  rows.forEach(x=>{add('c'+x.r.col,shadeOf(x.r),x.wall,ordOf(x.r.col));add('ceil',CEIL,x.ceil,999)});
+  const groups=[...G.values()].sort((a,b)=>a.o-b.o).map(g=>{const L=P.cov>0?g.a*coats/P.cov:0;return{...g,L,pk:packs(L)}});
   const paintA=rows.reduce((s,x)=>s+x.wall+x.ceil,0),paintL=groups.reduce((s,g)=>s+g.L,0),buyL=groups.reduce((s,g)=>s+g.pk.tot,0);
   const primerL=Pr.on&&Pr.cov>0?paintA*(+Pr.coats||0)/Pr.cov:0,pr=packs(primerL);
   const tiles=S.tiles.map(t=>{
@@ -450,7 +472,7 @@ function calc(){
   return{rows,groups,paintA,paintL,buyL,primerL,pr,tiles,boxes:tiles.reduce((s,x)=>s+x.boxes,0),pcs:tiles.reduce((s,x)=>s+x.pcs,0),cPaint,cPrimer,cTile,cost:cPaint+cPrimer+cTile}}
 
 /* A room as a small 3D box: two back walls in the room's colour, floor with its tile grid, doors and windows. */
-function iso(r,W,H,big){
+function iso(r,W,H,big,ov){ov=ov||{};
   const l=+r.l||0,w=+r.w||0,h=+r.h||0;if(!(l>0&&w>0&&h>0))return '';
   const c=.866,s=.5,pd=big?34:3;
   const k=Math.min((W-2*pd)/((l+w)*c),(H-2*pd)/(h+(l+w)*s));
@@ -459,17 +481,17 @@ function iso(r,W,H,big){
   const pts=a=>a.map(p=>Pn(...p).map(v=>v.toFixed(1)).join(',')).join(' ');
   const poly=(a,f,ex)=>`<polygon points="${pts(a)}" fill="${f}"${ex||''}/>`;
   const line=(p,q,cl)=>{const A=Pn(...p),B=Pn(...q);return `<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" class="${cl}"/>`};
-  const gl=big?'gl':'gl s',hex=shadeOf(r)[1];
+  const gl=big?'gl':'gl s',hex=ov.wall||shadeOf(r)[1];
   let g=poly([[0,0,0],[l,0,0],[l,0,h],[0,0,h]],r.pw?hex:'#d9d5cd')+poly([[0,0,0],[0,w,0],[0,w,h],[0,0,h]],r.pw?darken(hex,.16):'#c7c2b8');
   const wt=tileOf(r.wt),th=wt?Math.min(+r.th||0,h):0;
-  if(th>0){g+=poly([[0,0,0],[l,0,0],[l,0,th],[0,0,th]],'#f3eee5')+poly([[0,0,0],[0,w,0],[0,w,th],[0,0,th]],'#ddd5c7');
+  if(th>0){const wh0=tshadeOf(wt)[1];g+=poly([[0,0,0],[l,0,0],[l,0,th],[0,0,th]],wh0)+poly([[0,0,0],[0,w,0],[0,w,th],[0,0,th]],darken(wh0,.1))+`<g stroke="${grout(wh0)}">`;
     const ta=wt.a/304.8,tb=wt.b/304.8;
     if(ta*k*c>2.2&&tb*k>2.2){for(let x=ta;x<l-.01;x+=ta)g+=line([x,0,0],[x,0,th],gl);for(let y=ta;y<w-.01;y+=ta)g+=line([0,y,0],[0,y,th],gl);
-      for(let z=tb;z<th-.01;z+=tb)g+=line([0,0,z],[l,0,z],gl)+line([0,0,z],[0,w,z],gl)}}
+      for(let z=tb;z<th-.01;z+=tb)g+=line([0,0,z],[l,0,z],gl)+line([0,0,z],[0,w,z],gl)}g+='</g>'}
   const ft=tileOf(r.ft);
-  g+=poly([[0,0,0],[l,0,0],[l,w,0],[0,w,0]],ft?'#efe8dc':'#cfc9bf');
+  const fh=ov.floor||(ft?tshadeOf(ft)[1]:'#cfc9bf');g+=poly([[0,0,0],[l,0,0],[l,w,0],[0,w,0]],fh);
   if(ft){const fa=ft.a/304.8,fb=ft.b/304.8;
-    if(fa*k*c>2.2&&fb*k*c>2.2){for(let x=fa;x<l-.01;x+=fa)g+=line([x,0,0],[x,w,0],gl);for(let y=fb;y<w-.01;y+=fb)g+=line([0,y,0],[l,y,0],gl)}}
+    if(fa*k*c>2.2&&fb*k*c>2.2){g+=`<g stroke="${grout(fh)}">`;for(let x=fa;x<l-.01;x+=fa)g+=line([x,0,0],[x,w,0],gl);for(let y=fb;y<w-.01;y+=fb)g+=line([0,y,0],[l,y,0],gl);g+='</g>'}}
   const o=S.open,dh=Math.min(+o.dh||0,h),dw=+o.dw||0;
   for(let i=0;i<(+r.d||0)&&dw>0;i++){const j=Math.floor(i/2);
     if(i%2===0){const y1=w*.25+j*dw*1.4;if(y1+dw<=w)g+=poly([[0,y1,0],[0,y1+dw,0],[0,y1+dw,dh],[0,y1,dh]],'#8a6748')}
@@ -489,8 +511,8 @@ const pk=p=>p.list.map(([s,c])=>`${c} × ${s} L`).join(' + ')||'nothing';
 function roomItem(x,mode){
   const r=x.r,sh=shadeOf(r),t=tileOf(r.ft),wt=tileOf(r.wt);
   let ch;
-  if(mode==='paint')ch=[`<span><i class="dot" style="background:${sh[1]}"></i>${sh[0]}</span>`,`<span>${x.wall?`${nf(area(x.wall))} ${AU()} of wall`:'Walls not painted'}</span>`];
-  else ch=[`<span>${t?`${esc(t.name)}, ${sizeLbl(t)}`:'No floor tile'}</span>`,wt&&+r.th>0?`<span>Wall tile to ${fin(toV(+r.th,'len'))} ${LU()}</span>`:''];
+  if(mode==='paint')ch=[`<span><i class="dot" style="background:${sh[1]}"></i>${esc(sh[0])}</span>`,`<span>${x.wall?`${nf(area(x.wall))} ${AU()} of wall`:'Walls not painted'}</span>`];
+  else ch=[`<span>${t?`<i class="dot sqd" style="background:${tshadeOf(t)[1]}"></i>${esc(t.name)}, ${sizeLbl(t)}`:'No floor tile'}</span>`,wt&&+r.th>0?`<span>Wall tile to ${fin(toV(+r.th,'len'))} ${LU()}</span>`:''];
   return `<button type="button" class="rc" data-edit="${r.id}" data-mode="${mode}"><svg class="thumb" viewBox="0 0 64 64" aria-hidden="true">${iso(r,64,64,false)}</svg>
   <span class="rt"><b>${esc(r.name)}</b><span class="rd">${fin(toV(x.l,'len'))} × ${fin(toV(x.w,'len'))} × ${fin(toV(+r.h||0,'len'))} ${LU()}</span><span class="chips">${ch.join('')}${x.warn?'<span class="wchip">Check sizes</span>':''}</span></span><span class="chev" aria-hidden="true">›</span></button>`}
 const emptyRooms='<div class="empty"><span><b>No rooms yet.</b> Tap Add room to start, or load the sample flat.</span><button type="button" class="btn" data-act="sample">Load sample flat</button></div>';
@@ -502,41 +524,52 @@ function update(){
   const cnt=S.rooms.length?`(${S.rooms.length})`:'';$('#rcountP').textContent=cnt;$('#rcountT').textContent=cnt;
   $('#rlistP').innerHTML=R.rows.length?R.rows.map(x=>roomItem(x,'paint')).join(''):emptyRooms;
   $('#rlistT').innerHTML=R.rows.length?R.rows.map(x=>roomItem(x,'tile')).join(''):emptyRooms;
-  const bs=SHADES[S.brush]||SHADES[0];
-  $('#brushName').innerHTML=`<b>${bs[0]}</b> · tap a room to paint its walls`;
-  $('#rchips').innerHTML=S.rooms.map(r=>{const sh=shadeOf(r),on=!!r.pw&&r.col===S.brush;return `<button type="button" class="rch" id="rch-${r.id}" data-paint="${r.id}" aria-pressed="${on}" aria-label="${esc(r.name)}, now ${r.pw?sh[0]:'not painted'}. Paint it ${bs[0]}"><i class="dot${r.pw?'':' np'}" style="background:${sh[1]}"></i>${esc(r.name)}</button>`}).join('')||'<span class="mini">Add a room first.</span>';
+  const bs=shadeIn('paint',S.brush)||SHADES[0];
+  $('#brushName').innerHTML=`<b>${esc(bs[0])}</b> · tap a room to paint its walls`;
+  $('#rchips').innerHTML=S.rooms.map(r=>{const sh=shadeOf(r),on=!!r.pw&&r.col===S.brush;return `<button type="button" class="rch" id="rch-${r.id}" data-paint="${r.id}" aria-pressed="${on}" aria-label="${esc(r.name)}, now ${r.pw?esc(sh[0]):'not painted'}. Paint it ${esc(bs[0])}"><i class="dot${r.pw?'':' np'}" style="background:${sh[1]}"></i>${esc(r.name)}</button>`}).join('')||'<span class="mini">Add a room first.</span>';
   const pa=$('#paintAll');pa.textContent=`Paint every room ${bs[0]}`;pa.hidden=!S.rooms.length;
-  let h=R.groups.map(g=>`<div class="cl"><span class="sd" style="background:${g.hex}"></span><span><b>${g.name}</b><small>${nf(area(g.a))} ${AU()} · ${nf(g.L,1)} L needed</small></span><span class="q">${pk(g.pk)}</span></div>`).join('');
+  let h=R.groups.map(g=>`<div class="cl"><span class="sd" style="background:${g.hex}"></span><span><b>${esc(g.name)}</b><small>${nf(area(g.a))} ${AU()} · ${nf(g.L,1)} L needed</small></span><span class="q">${pk(g.pk)}</span></div>`).join('');
   if(S.primer.on&&R.primerL>0)h+=`<div class="cl"><span class="sd pr"></span><span><b>Primer</b><small>${nf(R.primerL,1)} L needed for all painted areas</small></span><span class="q">${pk(R.pr)}</span></div>`;
   $('#shades').innerHTML=h||'<div class="cl"><span></span><span><b>Nothing to paint yet</b><small>Add a room and switch on its walls or ceiling.</small></span><span></span></div>';
-  R.tiles.forEach(x=>{const el=$('#tr-'+x.t.id);if(!el)return;
+  R.tiles.forEach(x=>{const el=$('#tr-'+x.t.id);if(!el)return;el.style.setProperty('--tc',tshadeOf(x.t)[1]);
     el.innerHTML=x.a?`<b>${nf(x.boxes)} boxes</b><span>${x.t.su==='mm'?'':mmLbl(x.t)+' · '}${nf(area(x.a))} ${AU()} + ${nf(+x.t.waste||0)}% = ${nf(x.pcs)} pieces at ${x.bx} per box${x.spare?`, ${x.spare} spare`:''}</span>`:
       `<b>Not used yet</b><span>${x.t.su==='mm'?'':mmLbl(x.t)+' · '}Pick this tile for a room on this page.</span>`});
   document.querySelectorAll('[data-chip]').forEach(b=>{const t=tileOf(b.dataset.t),z=CHIPS[+b.dataset.chip];b.setAttribute('aria-pressed',String(!!t&&Math.abs(t.a-z[2])<1&&Math.abs(t.b-z[3])<1))});
-  let s=R.groups.map(g=>`<div class="cl"><span class="sd" style="background:${g.hex}"></span><span><b>${g.name} paint</b><small>${nf(g.L,1)} L needed · ${rs(g.pk.tot*(+S.paint.rate||0))}</small></span><span class="q">${pk(g.pk)}</span></div>`).join('');
+  let s=R.groups.map(g=>`<div class="cl"><span class="sd" style="background:${g.hex}"></span><span><b>${esc(g.name)} paint</b><small>${nf(g.L,1)} L needed · ${rs(g.pk.tot*(+S.paint.rate||0))}</small></span><span class="q">${pk(g.pk)}</span></div>`).join('');
   if(S.primer.on&&R.primerL>0)s+=`<div class="cl"><span class="sd pr"></span><span><b>Primer</b><small>${nf(R.primerL,1)} L needed · ${rs(R.cPrimer)}</small></span><span class="q">${pk(R.pr)}</span></div>`;
-  R.tiles.forEach(x=>{if(x.a)s+=`<div class="cl"><span class="sd tl"></span><span><b>${esc(x.t.name)}</b><small>${sizeLbl(x.t)} · ${nf(x.pcs)} pieces · ${rs(x.cost)}</small></span><span class="q">${nf(x.boxes)} boxes</span></div>`});
+  R.tiles.forEach(x=>{if(x.a)s+=`<div class="cl"><span class="sd tl" style="background-color:${tshadeOf(x.t)[1]}"></span><span><b>${esc(x.t.name)}</b><small>${esc(tshadeOf(x.t)[0])} · ${sizeLbl(x.t)} · ${nf(x.pcs)} pieces · ${rs(x.cost)}</small></span><span class="q">${nf(x.boxes)} boxes</span></div>`});
   $('#shop').innerHTML=S.rooms.length?s+`<div class="cl tot"><b>Estimated material cost</b><span class="q">${rs(R.cost)}</span></div>`:'<div class="cl"><span></span><span><b>Nothing to buy yet</b><small>Add rooms on the Paint or Tiles page.</small></span><span></span></div>';
   const c=v=>v>0.0001?nf(area(v),M()?1:0):'–',sum=f=>R.rows.reduce((t,x)=>t+f(x),0);
   $('#tb').innerHTML=R.rows.map(x=>`<tr><td>${esc(x.r.name)}</td><td>${c(x.l*x.w)}</td><td>${c(x.wall)}</td><td>${c(x.ceil)}</td><td>${c(x.floor)}</td><td>${c(x.wtile)}</td><td>${c(x.skirt)}</td></tr>`).join('')||'<tr><td colspan="7">No rooms yet.</td></tr>';
   $('#tf').innerHTML=R.rows.length?`<tr><td>Total</td><td>${c(sum(x=>x.l*x.w))}</td><td>${c(sum(x=>x.wall))}</td><td>${c(sum(x=>x.ceil))}</td><td>${c(sum(x=>x.floor))}</td><td>${c(sum(x=>x.wtile))}</td><td>${c(sum(x=>x.skirt))}</td></tr>`:'';
   $('#tabNote').textContent=`Areas in ${AU()}, before wastage. Wall paint is the wall area less doors, windows and any tiled part.`;
-  if(sheet&&sheet.mode!=='add')sheetUpdate(R)}
+  if(sheet&&(sheet.mode==='paint'||sheet.mode==='tile'))sheetUpdate(R)}
 
 let sheet=null,lastId='';
-function openSheet(mode,id){sheet={mode,id};lastId=id||'';renderSheet();$('#sheetWrap').hidden=false;$('#sheet').focus({preventScroll:true})}
-function closeSheet(){if(!sheet)return;$('#sheetWrap').hidden=true;const m=sheet.mode==='tile'?'tile':'paint';sheet=null;ro.disconnect();
+function openSheet(mode,id,kind){sheet={mode,id,kind};lastId=id||'';renderSheet();$('#sheetWrap').hidden=false;$('#sheet').focus({preventScroll:true})}
+function closeSheet(){if(!sheet)return;if(sheet.mode==='colour'&&sheet.kind==='paint'&&sheet.id&&S.rooms.some(r=>r.id===sheet.id)){sheet={mode:'paint',id:sheet.id};renderSheet();return}$('#sheetWrap').hidden=true;const m=sheet.mode==='tile'?'tile':'paint';sheet=null;ro.disconnect();
   const back=lastId&&document.querySelector(`[data-edit="${lastId}"][data-mode="${m}"]`)||document.querySelector(`#p-${S.tab} [data-sheet]`);if(back)back.focus({preventScroll:true})}
 function renderSheet(){
   const el=$('#sheet');if(!sheet)return;
   if(sheet.mode==='add'){el.setAttribute('aria-label','Add a room');
     el.innerHTML=`<div class="handle"></div><div class="shd"><h3>Add a room</h3><button type="button" class="ib" data-close aria-label="Close">×</button></div>
     <div class="presets">${Object.keys(PRE).map(k=>{const p=PRE[k];return `<button type="button" class="pre" data-add="${k}"><span class="sd" style="background:${SHADES[p.col][1]}"></span><b>${NAMES[k]}</b><span>${fin(toV(p.l,'len'))} × ${fin(toV(p.w,'len'))} ${LU()}${p.wt?', tiled walls':''}</span></button>`}).join('')}</div>`;return}
+  if(sheet.mode==='colour'){const kd=sheet.kind==='tile'?'tile':'paint',K2=KIND[kd],mine=S[K2.list],ttl=kd==='tile'?'Add a tile colour':'Add a paint colour';ro.disconnect();
+    el.setAttribute('aria-label',ttl);
+    el.innerHTML=`<div class="handle"></div><div class="shd"><h3>${ttl}</h3><button type="button" class="ib" data-close aria-label="Close">×</button></div>
+    <div class="pic${kd==='tile'?' sqp':''}" style="height:180px"><svg id="cpic" viewBox="0 0 300 180" aria-hidden="true"></svg></div>
+    <div class="grp"><label class="row" for="cHex"><span class="rl">Colour<small>Tap to choose any shade</small></span><input type="color" id="cHex" value="${K2.extra[0][1]}"></label>
+    <label class="row" for="cName"><span class="rl">Name<small>Or the shade code</small></span><input type="text" id="cName" maxlength="30" placeholder="My colour" autocomplete="off"></label></div>
+    <p class="mini">More shades to start from</p>
+    <div class="grp" style="padding:12px"><div class="swatches">${K2.extra.map((x,i)=>`<button type="button" class="swc" data-xc="${i}" aria-pressed="false" aria-label="${x[0]}" style="background:${x[1]}"></button>`).join('')}</div></div>
+    ${mine.length?`<p class="mini">Your colours</p><div class="grp">${mine.map(c=>`<div class="cl"><span class="sd" style="background:${c.hex}"></span><span><b>${esc(c.name)}</b><small>${c.hex}</small></span><button type="button" class="btn sm" data-rmcol="${c.id}" data-kind="${kd}" aria-label="Remove ${esc(c.name)}">Remove</button></div>`).join('')}</div>`:''}
+    <div class="sheet-foot"><button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn pri" data-act="savecol">Add colour</button></div>`;
+    colPrev();return}
   const r=S.rooms.find(x=>x.id===sheet.id);if(!r){closeSheet();return}
   const o='room:'+r.id,paint=sheet.mode==='paint';
   el.setAttribute('aria-label',paint?'Room paint details':'Room tile details');
   const body=paint?
-    `<div class="grp" style="padding:12px"><div class="swatches" role="group" aria-label="Wall colour">${SHADES.map((s,i)=>`<button type="button" class="swc" data-col="${i}" aria-pressed="${r.col===i}" aria-label="${s[0]}" style="background:${s[1]}"></button>`).join('')}</div><p class="mini" id="colName" style="margin-top:10px">Wall colour: <b>${shadeOf(r)[0]}</b></p></div>
+    `<div class="grp" style="padding:12px"><div class="swatches" role="group" aria-label="Wall colour">${swatchBtns('col',r.col,'paint')}</div><p class="mini" id="colName" style="margin-top:10px">Wall colour: <b>${esc(shadeOf(r)[0])}</b></p></div>
     <div class="g3">${num(o,'l','Length','len')}${num(o,'w','Width','len')}${num(o,'h','Height','len')}</div>
     <div class="grp">${rowStep(o,'d','Doors')}${rowStep(o,'n','Windows')}${rowSw(o,'pw','Paint walls')}${rowSw(o,'pc','Paint ceiling')}</div>`:
     `<div class="g3">${num(o,'l','Length','len')}${num(o,'w','Width','len')}${num(o,'h','Height','len')}</div>
@@ -556,6 +589,7 @@ function sheetUpdate(R){
   else{if(x.floor)p.push(`Floor ${nf(area(x.floor))} ${AU()}.`);if(x.skirt)p.push(`Skirting ${nf(area(x.skirt),1)} ${AU()}.`);if(x.wtile)p.push(`Wall tiles ${nf(area(x.wtile))} ${AU()}.`)}
   $('#roomSum').textContent=p.join(' ')||(sheet.mode==='paint'?'Nothing to paint in this room yet.':'No tiles picked for this room yet.');
   drawPic()}
+function colPrev(){const h=$('#cHex'),s=$('#cpic');if(!h||!s||!sheet)return;s.innerHTML=iso(PREV,300,180,false,sheet.kind==='tile'?{floor:h.value}:{wall:h.value})}
 function drawPic(){const s=$('#pic');if(!s||!sheet||sheet.mode==='add')return;const r=S.rooms.find(x=>x.id===sheet.id);if(!r)return;
   const W=s.clientWidth,H=s.clientHeight;if(!W)return;
   s.innerHTML=iso(r,W,H,true)||`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="lb">Enter length, width and height</text>`}
@@ -567,7 +601,7 @@ function listText(){
   const R=calc(),L=[`Paint and tile list, ${S.rooms.length} rooms`];
   R.groups.forEach(g=>L.push(`${g.name} paint: ${nf(g.L,1)} L. Buy ${pk(g.pk)}.`));
   if(S.primer.on&&R.primerL>0)L.push(`Primer: ${nf(R.primerL,1)} L. Buy ${pk(R.pr)}.`);
-  R.tiles.forEach(x=>{if(x.a)L.push(`${x.t.name}, ${sizeLbl(x.t)}: ${x.boxes} boxes (${x.pcs} pieces incl. ${x.t.waste}% wastage).`)});
+  R.tiles.forEach(x=>{if(x.a)L.push(`${x.t.name}, ${tshadeOf(x.t)[0]}, ${sizeLbl(x.t)}: ${x.boxes} boxes (${x.pcs} pieces incl. ${x.t.waste}% wastage).`)});
   L.push(`Estimated material cost: ${rs(R.cost)}.`);
   return L.join('\n')}
 function copy(){
@@ -580,7 +614,8 @@ function toast(msg){$('#toastMsg').textContent=msg;$('#toast').hidden=false;clea
 function formsKeep(){const a=document.activeElement,id=a&&a.id;renderForms();if(id){const el=document.getElementById(id);if(el)el.focus({preventScroll:true})}}
 
 document.addEventListener('input',e=>{
-  const t=e.target;if(!t.dataset||!t.dataset.o)return;
+  const t=e.target;if(t.id==='cHex'||t.id==='cName'){if(t.id==='cHex')document.querySelectorAll('[data-xc]').forEach(y=>y.setAttribute('aria-pressed','false'));colPrev();return}
+  if(!t.dataset||!t.dataset.o)return;
   const obj=get(t.dataset.o),k=t.dataset.k;if(!obj)return;
   if(k==='w0'||k==='h0'){const v=parseFloat(t.value);obj[k]=isFinite(v)&&v>=0?v:0;obj.a=obj.w0*SU[obj.su];obj.b=obj.h0*SU[obj.su];save();update();return}
   if(k==='su'){const u=t.value;obj.w0=+(obj.a/SU[u]).toFixed(2);obj.h0=+(obj.b/SU[u]).toFixed(2);obj.su=u;save();formsKeep();update();return}
@@ -594,21 +629,35 @@ document.addEventListener('click',e=>{
   if(d.tab){goTab(d.tab);return}
   if(d.unit){S.unit=d.unit;save();renderForms();if(sheet)renderSheet();update();return}
   if(d.sheet==='add'){lastId='';openSheet('add');return}
+  if(d.sheet==='colour'){openSheet('colour',d.kind==='tile'?(d.t||''):(sheet&&sheet.mode==='paint'?sheet.id:''),d.kind);return}
   if(d.edit){openSheet(d.mode,d.edit);return}
   if('close' in d){closeSheet();return}
   if(d.add){const nm=NAMES[d.add],k=S.rooms.filter(r=>r.name.startsWith(nm)).length,r=mk(d.add,`${nm} ${k+1}`);
     S.rooms.push(r);save();update();sheet={mode:S.tab==='tiles'?'tile':'paint',id:r.id};lastId=r.id;renderSheet();$('#sheet').focus({preventScroll:true});return}
-  if(d.col){const r=S.rooms.find(x=>x.id===sheet.id);if(!r)return;r.col=+d.col;save();
-    document.querySelectorAll('[data-col]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#colName').innerHTML=`Wall colour: <b>${shadeOf(r)[0]}</b>`;update();return}
-  if(d.brush){S.brush=+d.brush;save();document.querySelectorAll('[data-brush]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update();return}
+  if(d.col){const r=S.rooms.find(x=>x.id===sheet.id);if(!r)return;r.col=parseKey(d.col);save();
+    document.querySelectorAll('[data-col]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#colName').innerHTML=`Wall colour: <b>${esc(shadeOf(r)[0])}</b>`;update();return}
+  if(d.brush){S.brush=parseKey(d.brush);save();document.querySelectorAll('[data-brush]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update();return}
   if(d.paint){const r=S.rooms.find(x=>x.id===d.paint);if(!r)return;r.col=S.brush;r.pw=1;save();update();const el=document.getElementById('rch-'+r.id);if(el)el.focus({preventScroll:true});return}
+  if(d.tcol){const t=tileOf(d.t);if(!t)return;t.col=parseKey(d.tcol);save();document.querySelectorAll(`[data-tcol][data-t="${t.id}"]`).forEach(x=>x.setAttribute('aria-pressed',String(x===b)));const n=$('#tcn-'+t.id);if(n)n.textContent=tshadeOf(t)[0];update();return}
+  if(d.xc){const x=KIND[sheet&&sheet.kind==='tile'?'tile':'paint'].extra[+d.xc];if(!x)return;$('#cHex').value=x[1];$('#cName').value=x[0];document.querySelectorAll('[data-xc]').forEach(y=>y.setAttribute('aria-pressed',String(y===b)));colPrev();return}
+  if(d.rmcol){const kd=d.kind==='tile'?'tile':'paint',L=KIND[kd].list,c=S[L].find(x=>x.id===d.rmcol);if(!c)return;snap=JSON.stringify(S);S[L]=S[L].filter(x=>x!==c);
+    if(kd==='paint'){S.rooms.forEach(r=>{if(r.col===c.id)r.col=0});if(S.brush===c.id)S.brush=1}else S.tiles.forEach(t=>{if(t.col===c.id)t.col=0});
+    save();renderForms();update();if(sheet)renderSheet();toast(`Removed ${c.name}`);return}
   if(d.chip){const t=tileOf(d.t),z=CHIPS[+d.chip];if(!t)return;t.w0=z[0];t.h0=z[1];t.su='in';t.a=z[2];t.b=z[3];t.box=pcsGuess(t.a,t.b);save();formsKeep();update();return}
   if(d.step){const obj=get(d.o);if(!obj)return;obj[d.k]=Math.max(0,Math.round((+obj[d.k]||0)+(+d.step)));
     const out=document.getElementById(idOf(d.o,d.k));if(out)out.textContent=nf(obj[d.k]);save();update();return}
   if(d.del){const r=S.rooms.find(x=>x.id===d.del);if(!r)return;snap=JSON.stringify(S);lastId='';closeSheet();
     S.rooms=S.rooms.filter(x=>x!==r);save();update();toast(`Removed ${r.name}`);return}
-  if(d.act==='sample'){snap=JSON.stringify(S);const tab=S.tab;S=sample();S.tab=tab;save();renderForms();update();toast('Loaded the sample flat');return}
-  if(d.act==='paintall'){if(!S.rooms.length)return;snap=JSON.stringify(S);S.rooms.forEach(r=>{r.col=S.brush});save();update();toast(`Painted every room ${SHADES[S.brush][0]}`);return}
+  if(d.act==='sample'){snap=JSON.stringify(S);const tab=S.tab,kc=S.custom,kt=S.tcustom;S=sample();S.tab=tab;S.custom=kc||[];S.tcustom=kt||[];save();renderForms();update();toast('Loaded the sample flat');return}
+  if(d.act==='paintall'){if(!S.rooms.length)return;snap=JSON.stringify(S);S.rooms.forEach(r=>{r.col=S.brush});save();update();toast(`Painted every room ${(shadeIn('paint',S.brush)||SHADES[0])[0]}`);return}
+  if(d.act==='savecol'){const kd=sheet&&sheet.kind==='tile'?'tile':'paint',K2=KIND[kd],L=K2.list,hex=String($('#cHex').value||'').toLowerCase();if(!/^#[0-9a-f]{6}$/.test(hex))return;
+    let name=String($('#cName').value||'').replace(/[<>&"'`]/g,'').trim().slice(0,30);snap=JSON.stringify(S);
+    let c=S[L].find(x=>x.hex===hex&&(!name||x.name===name));
+    if(!c){const ex=K2.extra.find(x=>x[1]===hex);if(!name)name=ex?ex[0]:`My colour ${S[L].length+1}`;c={id:'k'+Date.now().toString(36),name,hex};S[L].push(c)}
+    const ret=sheet.id;
+    if(kd==='paint'){S.brush=c.id;const r=ret&&S.rooms.find(x=>x.id===ret);if(r){r.col=c.id;r.pw=1}save();renderForms();update();if(r){sheet={mode:'paint',id:r.id};renderSheet()}else closeSheet()}
+    else{const t=tileOf(ret);if(t)t.col=c.id;save();renderForms();update();closeSheet()}
+    toast(`Added ${c.name}`);return}
   if(d.act==='clear'){if(!S.rooms.length)return;snap=JSON.stringify(S);S.rooms=[];save();update();toast('Cleared all rooms');return}
   if(d.act==='undo'){if(snap){S=JSON.parse(snap);snap=null;save();renderForms();update();goTab(S.tab)}$('#toast').hidden=true;return}
   if(d.act==='copy'){copy();return}});
