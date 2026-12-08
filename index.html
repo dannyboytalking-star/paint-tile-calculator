@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paint and Tile Quantity Calculator</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="brand/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
+<style>
+/* VOICE: a site engineer's pocket app. Plain, exact, one-thumb use, but cheerful.
+   IDEA: two apps in one: a paint shade card full of splashes, and a tile showroom laid in squares.
+   PICTURE: big splash and mosaic result cards; every room drawn as a small 3D box in its wall colour with its floor tiles.
+   COLOUR and TYPE: Paint page is deep indigo with bright splashes; Tiles page is peacock blue with sand and terracotta squares; Archivo, condensed for figures.
+   LAYOUT: app bar, scrolling page, 320 x 50 ad strip, three-tab bar. Framed as a phone on wide screens with notes beside it. */
+:root{color-scheme:light dark;
+  --desk:light-dark(#dfe5e8,#07090b);--desk-line:light-dark(#d1d8dc,#11171a);--bezel:light-dark(#161c20,#2a3238);
+  --bg:light-dark(#ffffff,#0f1316);--card:light-dark(#f2f4f5,#181e22);--grid:light-dark(#edf0f2,#151b1f);
+  --ink:light-dark(#13181c,#e7ecef);--mute:light-dark(#56616a,#9aa6ae);--line:light-dark(#dde2e6,#283137);
+  --acc:light-dark(#0a6a94,#62c4ec);--on-acc:light-dark(#ffffff,#05202c);
+  --brand:linear-gradient(270deg,#d5004c 54.84%,#7d002c);
+  --indigo:#272052;--can:light-dark(#0b5a7e,#0d3346);
+  --warn:light-dark(#8f4d00,#f2b563);--warn-bg:light-dark(#fff2de,#2e2210);--adbg:light-dark(#f6f7f8,#13181b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.5 Archivo,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{margin:0;line-height:1.05;text-wrap:balance}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.stage{height:100%;display:flex;align-items:center;justify-content:center;gap:64px}
+.notes{display:none;max-width:380px}
+.notes h1{font-size:46px;font-weight:800;font-stretch:85%}
+.notes p{margin:0;color:var(--mute)}
+.facts{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.facts li{display:grid;grid-template-columns:70px minmax(0,1fr);gap:12px;padding:9px 0;border-bottom:1px solid var(--line);color:var(--mute);font-size:15px}
+.facts b{color:var(--ink)}
+.app{position:relative;width:100%;height:100%;display:flex;flex-direction:column;background:var(--bg);overflow:hidden}
+.abar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px 12px;background:var(--brand);color:#fff}
+.abar :focus-visible{outline-color:#fff}
+.brand{display:grid;gap:3px}
+.brand img{display:block;height:24px;width:auto}
+.brand span{font-size:13px;font-weight:700;color:rgba(255,255,255,.88)}
+.nbrand{justify-self:start;padding:12px 16px;border-radius:12px;background:var(--brand)}
+.nbrand img{display:block;height:26px;width:auto}
+.seg{display:inline-flex;gap:2px;padding:2px;border-radius:12px;background:rgba(255,255,255,.16)}
+.seg button{min-width:46px;min-height:44px;border:0;border-radius:10px;background:none;font-weight:700;cursor:pointer;color:rgba(255,255,255,.88)}
+.seg button[aria-pressed=true]{background:#fff;color:#7d002c;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.mid{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.scr{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px 28px;background-color:var(--bg);background-attachment:local}
+.app[data-page=paint] .scr{background-image:radial-gradient(150px 110px at 104% 560px,rgb(245 197 66/.2),transparent 70%),radial-gradient(170px 120px at -6% 980px,rgb(224 127 168/.17),transparent 70%),radial-gradient(150px 120px at 104% 1420px,rgb(63 155 208/.17),transparent 70%),radial-gradient(150px 120px at -6% 1850px,rgb(147 176 127/.2),transparent 70%)}
+.app[data-page=tiles] .scr{background-image:linear-gradient(90deg,var(--grid) 1px,transparent 1px),linear-gradient(var(--grid) 1px,transparent 1px);background-size:26px 26px}
+.st{font-size:32px;font-weight:800;font-stretch:85%;margin:6px 0 14px}
+.sh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:24px 0 8px}
+.sh h3{font-size:18px;display:flex;align-items:center;gap:8px}
+.sh h3::before{content:"";flex:none;width:14px;height:14px}
+.pp .sh h3::before{border-radius:50% 40% 55% 45%;background:conic-gradient(#f5c542,#e8685a,#e07fa8,#3f9bd0,#93b07f,#f5c542)}
+.sq .sh h3::before{border-radius:2px;background:linear-gradient(135deg,#c8693f 50%,#e3b54a 50%)}
+.hint{font-size:13px;color:var(--mute);margin:8px 2px 0}
+.hero{position:relative;isolation:isolate;overflow:hidden;padding:20px 18px 14px;display:grid;gap:18px;color:#fff}
+.hero>svg{position:absolute;z-index:-1;pointer-events:none}
+.ph{background:var(--indigo);border-radius:26px}
+.ph>svg{right:-34px;top:-26px;width:74%;height:calc(100% + 34px)}
+.th{background:var(--can);border-radius:8px}
+.th>svg{right:-6px;top:-6px;width:58%;height:calc(100% + 12px)}
+.hc{max-width:56%}
+.kn{font-size:30px;line-height:1;font-weight:800;font-stretch:72%;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kn.xl{font-size:54px}
+.kl{font-size:13px;color:rgba(255,255,255,.78);margin-top:4px;line-height:1.3}
+.hb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:10px 14px;background:rgba(14,10,34,.58);backdrop-filter:blur(3px);border-radius:16px}
+.th .hb{background:rgba(3,28,40,.62);border-radius:5px}
+.bump{animation:bump .35s ease-out}@keyframes bump{from{opacity:.5;transform:translateY(-3px)}}
+.pill{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--acc);color:var(--on-acc);font-weight:700;cursor:pointer}
+.sq .pill{border-radius:6px}
+.rlist{display:grid;gap:10px}
+.rc{width:100%;display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px 10px 10px;border:0;border-radius:22px;background:var(--card);text-align:left;cursor:pointer}
+.sq .rc{border-radius:6px}
+.rc:hover{background:color-mix(in srgb,var(--card) 88%,var(--acc))}
+.thumb{width:64px;height:64px;display:block}
+.rt{display:grid;gap:2px}.rt b{font-size:17px}
+.rd{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chips span{display:inline-flex;align-items:center;gap:5px;font-size:13px;padding:1px 8px;border-radius:999px;background:var(--bg);color:var(--mute)}
+.sq .chips span{border-radius:3px}
+.chips .wchip{background:var(--warn-bg);color:var(--warn);font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.chev{font-size:26px;color:var(--mute);line-height:1}
+.empty{padding:20px;border:1px dashed var(--line);border-radius:22px;color:var(--mute);display:grid;gap:10px;justify-items:start}
+.sq .empty{border-radius:6px}
+.grp{background:var(--card);border-radius:20px;overflow:hidden}
+.sq .grp{border-radius:6px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:6px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.row:last-child{border-bottom:0}
+.row.col{flex-direction:column;align-items:stretch;gap:8px;padding:12px 14px;cursor:default}
+.row.wrap{flex-wrap:wrap;cursor:default}
+.rl{line-height:1.25}.rl small{display:block;font-size:13px;color:var(--mute)}
+input[type=number],input[type=text],select{min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px;font-variant-numeric:tabular-nums}
+.sq input,.sq select{border-radius:4px}
+input.num{width:104px;text-align:right}
+input.num.sm{width:72px}
+select.sel{max-width:58%}
+select.sel.sm{width:70px;max-width:none}
+.cs{display:flex;align-items:center;gap:6px;color:var(--mute)}
+.szs{display:flex;flex-wrap:wrap;gap:6px}
+.sz{min-height:44px;min-width:66px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-weight:700;font-size:15px;cursor:pointer;font-variant-numeric:tabular-nums}
+.sz:hover{border-color:var(--acc)}
+.sz[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.stp{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.stp button{width:44px;height:40px;border:0;border-radius:9px;background:none;font-size:22px;font-weight:600;cursor:pointer}
+.stp button:hover{background:var(--card)}
+.stp output{min-width:28px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.sw{appearance:none;flex:none;width:50px;height:30px;margin:0;border-radius:999px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .2s}
+.sw:checked{background:var(--acc)}.sw:checked::after{transform:translateX(20px)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.btn{min-height:48px;padding:0 18px;border-radius:14px;border:0;background:var(--card);font-weight:700;cursor:pointer}
+.btn.pri{background:var(--acc);color:var(--on-acc)}.btn.full{width:100%;margin-top:12px}
+.btn.danger{background:var(--warn-bg);color:var(--warn)}
+.cl{display:grid;grid-template-columns:30px minmax(0,1fr) fit-content(48%);gap:2px 12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line)}
+.cl:last-child{border-bottom:0}
+.sd{width:30px;height:30px;border-radius:50% 44% 52% 46%/48% 54% 46% 52%;border:1px solid rgba(0,0,0,.12)}
+.sd.pr{background:repeating-linear-gradient(45deg,#d7d3cb 0 4px,#ece8e0 4px 8px)}
+.sd.tl{border-radius:3px;background:linear-gradient(90deg,#b5aa97 1px,transparent 1px) 0 0/10px 10px,linear-gradient(#b5aa97 1px,transparent 1px) 0 0/10px 10px,#efe8dc}
+.cl b{display:block;line-height:1.25}.cl small{display:block;font-size:13px;color:var(--mute)}
+.q{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+.cl.tot{grid-template-columns:minmax(0,1fr) auto;background:var(--indigo);color:#fff}
+.cl.tot .q{font-size:26px;font-stretch:78%}
+.soon{margin-top:22px;padding:14px 16px;border:2px dashed var(--line);border-radius:22px;display:grid;gap:2px}
+.soon span{color:var(--mute);font-size:14px}
+.tcard{display:grid;gap:8px;margin-bottom:22px}
+.tname{width:100%;font-weight:800;font-size:19px;border-color:transparent!important;background:transparent!important;padding:0 4px}
+.tname:hover,.tname:focus{border-color:var(--line)!important}
+.tsum{position:relative;overflow:hidden;background:var(--can);color:#fff;border-radius:6px;padding:12px 74px 12px 14px;display:grid;gap:2px}
+.tsum::after{content:"";position:absolute;right:10px;top:50%;width:52px;height:52px;transform:translateY(-50%);background:linear-gradient(90deg,var(--can) 2px,transparent 2px) 0 0/13px 13px,linear-gradient(var(--can) 2px,transparent 2px) 0 0/13px 13px,linear-gradient(135deg,#c8693f 50%,#efe8dc 50%)}
+.tsum b{font-size:26px;font-weight:800;font-stretch:78%;line-height:1.1}
+.tsum span{font-size:13px;color:rgba(255,255,255,.8)}
+#copyTxt{width:100%;min-height:130px;margin-top:10px;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:14px/1.5 Archivo,system-ui,sans-serif}
+.scroll{overflow-x:auto;border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600}tfoot td{font-weight:800;border-bottom:0}
+#toast{position:absolute;left:12px;right:12px;bottom:12px;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 6px 16px;border-radius:14px;background:var(--ink);color:var(--bg);box-shadow:0 6px 24px rgba(0,0,0,.25)}
+#toast[hidden]{display:none}
+#toast button{min-height:40px;padding:0 14px;border:0;border-radius:10px;background:var(--acc);color:var(--on-acc);font-weight:700;cursor:pointer}
+.ad{flex:none;display:flex;justify-content:center;padding:6px 12px;background:var(--adbg);border-top:1px solid var(--line)}
+.ad-slot{width:320px;max-width:100%;height:50px;display:flex;align-items:center;gap:10px;padding:0 12px;border:1px dashed var(--mute);border-radius:8px;color:var(--mute);font-size:13px;line-height:1.25}
+.ad-tag{flex:none;padding:3px 6px;border-radius:4px;background:var(--ink);color:var(--bg);font-size:13px;font-weight:800;line-height:1}
+.nav{flex:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.nav button{min-height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:0;border-radius:12px;background:none;color:var(--mute);font-size:13px;font-weight:650;cursor:pointer}
+.nav svg{width:58px;height:30px;padding:3px 17px;border-radius:999px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button[aria-selected=true]{color:var(--acc)}
+.nav button[aria-selected=true] svg{background:color-mix(in srgb,var(--acc) 15%,transparent)}
+.sheet-wrap{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(8,18,24,.5)}
+.sheet-wrap[hidden]{display:none}
+.sheet{max-height:92%;overflow-y:auto;overscroll-behavior:contain;padding:6px 16px 0;border-radius:24px 24px 0 0;background:var(--bg);display:grid;grid-auto-rows:max-content;gap:12px;animation:up .22s ease-out}
+.sheet:focus{outline:none}
+@keyframes up{from{transform:translateY(48px);opacity:.6}}
+.handle{width:42px;height:5px;margin:4px auto 0;border-radius:3px;background:var(--line)}
+.shd{display:flex;align-items:center;gap:8px}
+.shd h3{flex:1;font-size:22px}
+.shd input{flex:1;font-size:22px;font-weight:800;border-color:transparent;padding:0 4px}
+.shd input:hover,.shd input:focus{border-color:var(--line)}
+.ib{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:var(--card);font-size:24px;line-height:1;cursor:pointer}
+.presets{display:grid;gap:8px;padding-bottom:18px}
+.pre{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:58px;padding:0 16px 0 12px;border:0;border-radius:16px;background:var(--card);text-align:left;cursor:pointer}
+.pre span{font-size:14px;color:var(--mute)}
+.pic{position:relative;height:220px;border-radius:22px;background:var(--card)}
+.pic.sqp{border-radius:6px;background:var(--grid)}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.gl{stroke:#ab9f88;stroke-width:1}.gl.s{stroke-width:.45}
+.ed{stroke:rgba(0,0,0,.2);stroke-width:1}.thumb .ed{stroke-width:.5}
+.lb{fill:var(--mute);font:600 13px Archivo,system-ui,sans-serif}
+.swatches{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:2px}
+.swc{aspect-ratio:1;min-height:44px;border:2px solid rgba(0,0,0,.1);border-radius:50% 44% 52% 46%/48% 54% 46% 52%;cursor:pointer}
+.swc[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:3px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end}
+.f{display:grid;gap:3px;font-size:13px;color:var(--mute)}.f input{width:100%}
+.warn{margin:0;padding:8px 12px;border-radius:12px;font-size:13px;color:var(--warn);background:var(--warn-bg)}
+.mini{margin:0 2px;font-size:14px;color:var(--mute)}
+.sheet-foot{position:sticky;bottom:0;display:flex;gap:10px;padding:12px 0 16px;background:var(--bg)}
+.sheet-foot .pri{flex:1}
+@media(min-width:600px){
+  body{background-image:linear-gradient(90deg,var(--desk-line) 1px,transparent 1px),linear-gradient(var(--desk-line) 1px,transparent 1px);background-size:56px 56px}
+  .stage{padding:24px}
+  .app{flex:none;width:400px;height:min(860px,100%);border-radius:38px;box-shadow:0 0 0 9px var(--bezel),0 30px 70px rgba(0,0,0,.3)}
+  .abar{padding:20px 24px 12px}}
+@media(min-width:1000px){.notes{display:grid;gap:16px}}
+@media(prefers-reduced-motion:reduce){.bump,.sheet{animation:none}.sw,.sw::after{transition:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="notes">
+    <span class="nbrand"><img src="brand/logo-white.webp" alt="Logo" width="139" height="26"></span>
+    <p>App prototype</p>
+    <h1>Paint and tile quantity calculator</h1>
+    <p>Measure each room once. One page works out paint, one works out tiles, and the list puts both together with a cost.</p>
+    <ul class="facts">
+      <li><b>Paint</b><span>Pick a colour for each room. Litres and cans per colour, primer and cost.</span></li>
+      <li><b>Tiles</b><span>Common sizes like 12 × 12 or 10 × 20 inches, or type your own. Boxes, pieces and skirting.</span></li>
+      <li><b>List</b><span>One shopping list to copy, and a room-by-room table.</span></li>
+      <li><b>Ad slot</b><span>One 320 × 50 banner above the tab bar, marked Ad.</span></li>
+      <li><b>Next</b><span>Snap a photo of a room and see it in the chosen colours.</span></li>
+    </ul>
+    <p class="hint">Sample flat and example rates. Your changes stay on this device.</p>
+  </div>
+
+  <div class="app" id="app" data-page="paint">
+    <header class="abar">
+      <div class="brand"><img src="brand/logo-white.webp" alt="Logo" width="128" height="24"><span>Paint &amp; Tile calculator</span></div>
+      <div class="seg" role="group" aria-label="Units">
+        <button type="button" data-unit="ft" aria-pressed="true">ft</button>
+        <button type="button" data-unit="m" aria-pressed="false">m</button>
+      </div>
+    </header>
+
+    <div class="mid">
+      <main class="scr" id="scr">
+        <section class="pane pp" id="p-paint" role="tabpanel" aria-labelledby="t-paint">
+          <h2 class="st">Paint</h2>
+          <div class="hero ph">
+            <svg id="splash" viewBox="0 0 220 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+            <div class="hc"><div class="kn xl" id="kPaint">0 L</div><div class="kl">paint for walls and ceilings</div></div>
+            <div class="hb">
+              <div><div class="kn" id="kPrimer">0 L</div><div class="kl">primer</div></div>
+              <div><div class="kn" id="kPCost">₹0</div><div class="kl">paint and primer cost</div></div>
+            </div>
+          </div>
+          <div class="sh"><h3>Colours to buy</h3></div>
+          <div class="grp" id="shades"></div>
+          <div class="sh"><h3>Rooms <span id="rcountP"></span></h3><button type="button" class="pill" data-sheet="add">+ Add room</button></div>
+          <div class="rlist" id="rlistP"></div>
+          <p class="hint">Sample flat: a 2 BHK with example rates. Tap a room to pick its colour and change its size.</p>
+          <div class="sh"><h3>Paint and coverage</h3></div>
+          <div class="grp" id="paintSet"></div>
+          <div class="sh"><h3>Primer</h3></div>
+          <div class="grp" id="primerSet"></div>
+          <p class="hint">Coverage changes with the brand and how smooth the wall is, so check the can. Cans are suggested from 20, 10, 4 and 1 litre packs, per colour. Ceilings are counted in ceiling white.</p>
+          <div class="sh"><h3>Standard door and window</h3></div>
+          <div class="grp" id="sizes"></div>
+          <p class="hint">Used in every room and taken off the painted and tiled wall area.</p>
+          <div class="soon"><b>Coming soon</b><span>Snap a photo of your room and see it in these colours.</span></div>
+        </section>
+
+        <section class="pane sq" id="p-tiles" role="tabpanel" aria-labelledby="t-tiles" hidden>
+          <h2 class="st">Tiles</h2>
+          <div class="hero th">
+            <svg id="mosaic" viewBox="0 0 132 110" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+            <div class="hc"><div class="kn xl" id="kBoxes">0</div><div class="kl">boxes of tile</div></div>
+            <div class="hb">
+              <div><div class="kn" id="kPcs">0</div><div class="kl">pieces with wastage</div></div>
+              <div><div class="kn" id="kTCost">₹0</div><div class="kl">tile cost</div></div>
+            </div>
+          </div>
+          <div class="sh"><h3>Rooms <span id="rcountT"></span></h3><button type="button" class="pill" data-sheet="add">+ Add room</button></div>
+          <div class="rlist" id="rlistT"></div>
+          <p class="hint">Tap a room to pick its floor and wall tiles.</p>
+          <div class="sh"><h3>Tile types</h3></div>
+          <p class="hint" style="margin-top:0">Tap a common size in inches or type your own in in, cm, mm or ft. Common sizes use the metric size sold under that name, so 24 × 24 is 600 × 600 mm.</p>
+          <div id="tileSet" style="margin-top:12px"></div>
+          <p class="hint">Use about 10% wastage for a straight lay and 15% for diagonal or herringbone. Check pieces per box on the carton.</p>
+          <div class="sh"><h3>Skirting</h3></div>
+          <div class="grp" id="skSet"></div>
+          <p class="hint">Cut from the floor tile and run along the walls, less door openings. Left out where the walls are tiled.</p>
+        </section>
+
+        <section class="pane" id="p-list" role="tabpanel" aria-labelledby="t-list" hidden>
+          <h2 class="st">Shopping list</h2>
+          <div class="grp" id="shop"></div>
+          <button type="button" class="btn pri full" data-act="copy" id="copy">Copy shopping list</button>
+          <textarea id="copyTxt" hidden readonly aria-label="Shopping list text"></textarea>
+          <div class="sh"><h3>Room by room</h3></div>
+          <div class="scroll">
+            <table>
+              <thead><tr><th>Room</th><th>Floor</th><th>Wall paint</th><th>Ceiling</th><th>Floor tile</th><th>Wall tile</th><th>Skirting</th></tr></thead>
+              <tbody id="tb"></tbody><tfoot id="tf"></tfoot>
+            </table>
+          </div>
+          <p class="hint" id="tabNote"></p>
+          <div class="sh"><h3>Project</h3></div>
+          <div class="btns"><button type="button" class="btn" data-act="sample">Load sample flat</button><button type="button" class="btn" data-act="clear">Clear all rooms</button></div>
+        </section>
+      </main>
+      <div id="toast" role="status" hidden><span id="toastMsg"></span><button type="button" data-act="undo">Undo</button></div>
+    </div>
+
+    <aside class="ad" aria-label="Advertisement">
+      <!-- Ad slot: one 320 x 50 mobile banner. In the live app, the ad network's banner tag goes here. -->
+      <div class="ad-slot"><span class="ad-tag">Ad</span><span>Banner ad space, 320 × 50</span></div>
+    </aside>
+
+    <nav class="nav" role="tablist" aria-label="Pages">
+      <button type="button" role="tab" id="t-paint" data-tab="paint" aria-controls="p-paint" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="15" height="6" rx="1.5"/><path d="M18 6h2.5v5H12v3"/><rect x="10.5" y="14" width="3" height="7" rx="1"/></svg>Paint</button>
+      <button type="button" role="tab" id="t-tiles" data-tab="tiles" aria-controls="p-tiles" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1"/></svg>Tiles</button>
+      <button type="button" role="tab" id="t-list" data-tab="list" aria-controls="p-list" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>List</button>
+    </nav>
+
+    <div class="sheet-wrap" id="sheetWrap" hidden>
+      <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Room details" tabindex="-1"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $=q=>document.querySelector(q);
+const K='ptq-v1';
+const SHADES=[['Lotus white','#f2ede3'],['Sunlit yellow','#f5c542'],['Mango','#f28c38'],['Coral','#e8685a'],['Rose pink','#e07fa8'],['Lilac','#9d8bd4'],['Sea blue','#3f9bd0'],['Peacock','#0f7c8c'],['Sage','#93b07f'],['Charcoal','#4a4f57']];
+const CEIL=['Ceiling white','#fbfaf6'];
+const CHIPS=[[10,10,250,250],[10,15,250,375],[10,20,250,500],[12,12,300,300],[12,18,300,450],[12,24,300,600],[16,16,400,400],[24,24,600,600],[24,48,600,1200],[32,32,800,800],[32,64,800,1600],[48,48,1200,1200]];
+const SU={in:25.4,cm:10,mm:1,ft:304.8};
+const pcsGuess=(a,b)=>{const m2=a*b/1e6;return Math.max(1,Math.round((m2<=.2?.9:1.44)/m2))};
+const NAMES={Bedroom:'Bedroom',Bathroom:'Bathroom',Kitchen:'Kitchen',Living:'Living room',Balcony:'Balcony'};
+const PRE={
+  Bedroom:{l:12,w:11,h:10,d:1,n:1,pw:1,pc:1,ft:'A',wt:'',th:0,col:5},
+  Bathroom:{l:8,w:5,h:10,d:1,n:0,pw:1,pc:1,ft:'B',wt:'C',th:7,col:0},
+  Kitchen:{l:10,w:8,h:10,d:1,n:1,pw:1,pc:1,ft:'A',wt:'',th:0,col:2},
+  Living:{l:18,w:12,h:10,d:1,n:2,pw:1,pc:1,ft:'A',wt:'',th:0,col:1},
+  Balcony:{l:8,w:4,h:10,d:1,n:0,pw:0,pc:1,ft:'B',wt:'',th:0,col:8}};
+let seq=0;
+const uid=()=>'r'+Date.now().toString(36)+(seq++);
+const mk=(type,name,over)=>({id:uid(),name,...PRE[type],...(over||{})});
+function sample(){return{unit:'ft',tab:'paint',
+  rooms:[mk('Living','Living and dining'),mk('Bedroom','Bedroom 1',{l:13}),mk('Bedroom','Bedroom 2',{w:10,col:6}),mk('Kitchen','Kitchen'),mk('Bathroom','Bathroom 1'),mk('Bathroom','Bathroom 2',{l:7,col:8})],
+  paint:{coats:2,cov:120,rate:350},primer:{on:1,coats:1,cov:100,rate:180},
+  open:{dw:3,dh:7,ww:4,wh:4},sk:{on:1,h:1/3},
+  tiles:[{id:'A',name:'Main floor',a:600,b:600,w0:24,h0:24,su:'in',box:4,waste:10,rate:60},
+         {id:'B',name:'Bathroom floor',a:300,b:300,w0:12,h0:12,su:'in',box:10,waste:10,rate:45},
+         {id:'C',name:'Bathroom wall',a:300,b:450,w0:12,h0:18,su:'in',box:6,waste:10,rate:40}]}}
+let S=null;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!Array.isArray(S.rooms)||!Array.isArray(S.tiles)||!S.paint)S=sample();
+S.rooms.forEach((r,i)=>{if(typeof r.col!=='number')r.col=[1,5,6,2,0,8][i%6]});
+S.tiles.forEach(t=>{if(!SU[t.su]){t.su='mm';t.w0=t.a;t.h0=t.b}});
+if(!['paint','tiles','list'].includes(S.tab))S.tab='paint';
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const M=()=>S.unit==='m';
+const F={len:[1,.3048],cov:[1,1/10.7639],rate:[1,10.7639],sk:[12,304.8],n:[1,1],lit:[1,1],pct:[1,1]};
+const UL={len:['ft','m'],cov:['sq ft per litre','m² per litre'],rate:['₹ per sq ft','₹ per m²'],sk:['inches','mm'],lit:['₹ per litre','₹ per litre'],pct:['%','%']};
+const toV=(v,u)=>v*F[u][M()?1:0], fromV=(v,u)=>v/F[u][M()?1:0];
+const area=v=>M()?v/10.7639:v, AU=()=>M()?'m²':'sq ft', LU=()=>M()?'m':'ft';
+const nf=(v,d=0)=>Number(v).toLocaleString('en-IN',{maximumFractionDigits:d,minimumFractionDigits:d});
+const rs=v=>'₹'+nf(Math.round(v));
+const fin=v=>String(+(+v).toFixed(2));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const get=o=>{const[a,b]=o.split(':');return a==='room'?S.rooms.find(r=>r.id===b):a==='tile'?S.tiles.find(t=>t.id===b):S[a]};
+const tileOf=id=>S.tiles.find(t=>t.id===id);
+const shadeOf=r=>SHADES[r.col]||SHADES[0];
+const mmLbl=t=>`${Math.round(t.a)} × ${Math.round(t.b)} mm`;
+const sizeLbl=t=>t.su==='mm'?mmLbl(t):`${fin(t.w0)} × ${fin(t.h0)} ${t.su}`;
+const idOf=(o,k)=>(o+'-'+k).replace(/[^\w-]/g,'-');
+const ul=u=>UL[u]?UL[u][M()?1:0]:'';
+const inAttrs=(o,k,u,step)=>`type="number" inputmode="decimal" min="0" step="${step||'any'}" data-o="${o}" data-k="${k}" data-u="${u}" value="${fin(toV(+get(o)[k]||0,u))}"`;
+function darken(hex,f){const n=parseInt(hex.slice(1),16);return '#'+[n>>16&255,n>>8&255,n&255].map(v=>Math.round(v*(1-f)).toString(16).padStart(2,'0')).join('')}
+
+function num(o,k,label,u){const id=idOf(o,k);return `<label class="f" for="${id}">${label} (${ul(u)})<input id="${id}" ${inAttrs(o,k,u)}></label>`}
+function rowNum(o,k,label,u,step){const id=idOf(o,k),x=ul(u);return `<label class="row" for="${id}"><span class="rl">${label}${x?`<small>${x}</small>`:''}</span><input class="num" id="${id}" ${inAttrs(o,k,u,step)}></label>`}
+function rowSw(o,k,label){const id=idOf(o,k);return `<label class="row" for="${id}"><span class="rl">${label}</span><input class="sw" id="${id}" type="checkbox" role="switch" data-o="${o}" data-k="${k}"${get(o)[k]?' checked':''}></label>`}
+function rowStep(o,k,label){const id=idOf(o,k);return `<div class="row"><span class="rl" id="${id}-l">${label}</span><span class="stp" role="group" aria-labelledby="${id}-l"><button type="button" data-step="-1" data-o="${o}" data-k="${k}" aria-label="Fewer">−</button><output id="${id}">${nf(+get(o)[k]||0)}</output><button type="button" data-step="1" data-o="${o}" data-k="${k}" aria-label="More">+</button></span></div>`}
+function rowSel(o,k,label,opts){const id=idOf(o,k);return `<label class="row" for="${id}"><span class="rl">${label}</span><select class="sel" id="${id}" data-o="${o}" data-k="${k}">${opts}</select></label>`}
+const tileOpts=v=>'<option value="">None</option>'+S.tiles.map(t=>`<option value="${t.id}"${t.id===v?' selected':''}>${esc(t.name)}, ${sizeLbl(t)}</option>`).join('');
+
+/* Decorations: paint splashes and a tile mosaic, drawn once from seeded shapes. */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function blob(cx,cy,r,seed){
+  const R=rng(seed),n=11,p=[];
+  for(let i=0;i<n;i++){const a=i/n*Math.PI*2,rr=r*(i%3===0?1.15+R()*.4:.78+R()*.28);p.push([cx+Math.cos(a)*rr,cy+Math.sin(a)*rr])}
+  const f=v=>v.toFixed(1);let d=`M${f(p[0][0])} ${f(p[0][1])}`;
+  for(let i=0;i<n;i++){const a=p[(i-1+n)%n],b=p[i],c=p[(i+1)%n],e=p[(i+2)%n];
+    d+=`C${f(b[0]+(c[0]-a[0])/6)} ${f(b[1]+(c[1]-a[1])/6)} ${f(c[0]-(e[0]-b[0])/6)} ${f(c[1]-(e[1]-b[1])/6)} ${f(c[0])} ${f(c[1])}`}
+  let drops='';for(let j=0;j<4;j++){const a=R()*Math.PI*2,dist=r*(1.4+R()*.6);drops+=`<circle cx="${f(cx+Math.cos(a)*dist)}" cy="${f(cy+Math.sin(a)*dist)}" r="${f(r*(.06+R()*.1))}"/>`}
+  return `<path d="${d}Z"/>${drops}`}
+$('#splash').innerHTML=[[150,72,46,1,3],[94,130,26,3,7],[196,142,30,4,11],[192,26,22,6,5],[104,38,13,2,9],[58,84,9,5,2],[150,150,12,8,13]].map(([cx,cy,r,ci,sd])=>`<g fill="${SHADES[ci][1]}">${blob(cx,cy,r,sd)}</g>`).join('');
+{const R=rng(42),C=['#efe8dc','#c8693f','#f7f4ee','#e3b54a','#7fbadf','#2f8f9d'];let g='';
+  for(let y=0;y<5;y++)for(let x=0;x<6;x++){const X=x*22,Y=y*22,c=C[Math.floor(R()*C.length)],c2=C[Math.floor(R()*C.length)],m=R();
+    g+=`<rect x="${X}" y="${Y}" width="20" height="20" rx="1.5" fill="${c}"/>`;
+    if(m<.3)g+=`<rect x="${X+5}" y="${Y+5}" width="10" height="10" fill="${c2}"/>`;else if(m<.55)g+=`<path d="M${X} ${Y+20}L${X+20} ${Y}V${Y+20}Z" fill="${c2}"/>`}
+  $('#mosaic').innerHTML=g}
+
+function renderForms(){
+  document.querySelectorAll('[data-unit]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.unit===S.unit)));
+  $('#sizes').innerHTML=rowNum('open','dw','Door width','len')+rowNum('open','dh','Door height','len')+rowNum('open','ww','Window width','len')+rowNum('open','wh','Window height','len');
+  $('#paintSet').innerHTML=rowStep('paint','coats','Coats')+rowNum('paint','cov','Coverage per coat','cov')+rowNum('paint','rate','Rate','lit');
+  $('#primerSet').innerHTML=rowSw('primer','on','Include primer')+rowStep('primer','coats','Coats')+rowNum('primer','cov','Coverage per coat','cov')+rowNum('primer','rate','Rate','lit');
+  $('#tileSet').innerHTML=S.tiles.map(t=>{const o='tile:'+t.id;
+    return `<div class="tcard"><input type="text" class="tname" id="t${t.id}-name" aria-label="Tile type name" data-o="${o}" data-k="name" value="${esc(t.name)}">
+    <div class="tsum" id="tr-${t.id}"></div>
+    <div class="grp">
+      <div class="row col"><span class="rl">Common sizes<small>inches</small></span><div class="szs">${CHIPS.map((z,i)=>`<button type="button" class="sz" data-chip="${i}" data-t="${t.id}" aria-pressed="false">${z[0]} × ${z[1]}</button>`).join('')}</div></div>
+      <div class="row wrap"><span class="rl">Your size</span><span class="cs"><input class="num sm" id="t${t.id}-w0" type="number" inputmode="decimal" min="0" step="any" aria-label="Tile width" data-o="${o}" data-k="w0" value="${fin(t.w0)}">×<input class="num sm" id="t${t.id}-h0" type="number" inputmode="decimal" min="0" step="any" aria-label="Tile length" data-o="${o}" data-k="h0" value="${fin(t.h0)}"><select class="sel sm" id="t${t.id}-su" aria-label="Size unit" data-o="${o}" data-k="su">${Object.keys(SU).map(u=>`<option${u===t.su?' selected':''}>${u}</option>`).join('')}</select></span></div>
+      ${rowNum(o,'box','Pieces per box','n',1)}${rowNum(o,'waste','Wastage','pct',1)}${rowNum(o,'rate','Rate','rate')}
+    </div></div>`}).join('');
+  $('#skSet').innerHTML=rowSw('sk','on','Add skirting')+rowNum('sk','h','Skirting height','sk')}
+
+function packs(L){
+  if(!(L>0.001))return{list:[],tot:0};
+  let best=null;const A=Math.ceil(L/20);
+  for(let a=0;a<=A;a++)for(let b=0;b<=2;b++)for(let c=0;c<=3;c++)for(let d=0;d<=3;d++){
+    const tot=20*a+10*b+4*c+d,n=a+b+c+d;if(!n||tot<L-1e-9)continue;
+    const sc=(tot-L)+1.2*(n-1);
+    if(!best||sc<best.sc-1e-9||(Math.abs(sc-best.sc)<1e-9&&n<best.n))best={sc,n,tot,q:[a,b,c,d]}}
+  return{list:[20,10,4,1].map((s,i)=>[s,best.q[i]]).filter(x=>x[1]),tot:best.tot}}
+
+function calc(){
+  const o=S.open,P=S.paint,Pr=S.primer,coats=+P.coats||0;
+  const rows=S.rooms.map(r=>{
+    const l=+r.l||0,w=+r.w||0,h=+r.h||0,d=+r.d||0,n=+r.n||0,per=2*(l+w);
+    const th=r.wt?Math.min(Math.max(+r.th||0,0),h):0;
+    const gross=per*(h-th),open=d*o.dw*Math.max(0,o.dh-th)+n*o.ww*o.wh;
+    const wall=r.pw?Math.max(0,gross-open):0,ceil=r.pc?l*w:0,floor=r.ft?l*w:0;
+    const wtile=th>0?Math.max(0,per*th-d*o.dw*Math.min(th,o.dh)):0;
+    const skirt=r.ft&&S.sk.on&&th===0?Math.max(0,per-d*o.dw)*(+S.sk.h||0):0;
+    let warn='';
+    if(r.wt&&(+r.th||0)>h)warn='Tiled height is more than the room height, so tiles are counted up to the ceiling.';
+    else if(r.pw&&gross>0&&open>gross)warn='Doors and windows add up to more than the wall area. Check the counts or the sizes.';
+    return{r,l,w,wall,ceil,floor,wtile,skirt,warn}});
+  const G=new Map(),add=(key,sh,a)=>{if(!(a>0))return;const g=G.get(key)||{key,name:sh[0],hex:sh[1],a:0};g.a+=a;G.set(key,g)};
+  rows.forEach(x=>{add('c'+x.r.col,shadeOf(x.r),x.wall);add('ceil',CEIL,x.ceil)});
+  const groups=[...G.values()].sort((a,b)=>a.key<b.key?-1:1).map(g=>{const L=P.cov>0?g.a*coats/P.cov:0;return{...g,L,pk:packs(L)}});
+  const paintA=rows.reduce((s,x)=>s+x.wall+x.ceil,0),paintL=groups.reduce((s,g)=>s+g.L,0),buyL=groups.reduce((s,g)=>s+g.pk.tot,0);
+  const primerL=Pr.on&&Pr.cov>0?paintA*(+Pr.coats||0)/Pr.cov:0,pr=packs(primerL);
+  const tiles=S.tiles.map(t=>{
+    const a=rows.reduce((s,x)=>s+(x.r.ft===t.id?x.floor+x.skirt:0)+(x.r.wt===t.id?x.wtile:0),0);
+    const ta=t.a*t.b/92903.04,bx=Math.max(1,Math.round(+t.box||1));
+    const pcs=a>0&&ta>0?Math.ceil(a*(1+(+t.waste||0)/100)/ta-1e-9):0,boxes=Math.ceil(pcs/bx);
+    return{t,a,pcs,boxes,bx,spare:boxes*bx-pcs,cost:boxes*bx*ta*(+t.rate||0)}});
+  const cPaint=buyL*(+P.rate||0),cPrimer=Pr.on?pr.tot*(+Pr.rate||0):0,cTile=tiles.reduce((s,x)=>s+x.cost,0);
+  return{rows,groups,paintA,paintL,buyL,primerL,pr,tiles,boxes:tiles.reduce((s,x)=>s+x.boxes,0),pcs:tiles.reduce((s,x)=>s+x.pcs,0),cPaint,cPrimer,cTile,cost:cPaint+cPrimer+cTile}}
+
+/* A room as a small 3D box: two back walls in the room's colour, floor with its tile grid, doors and windows. */
+function iso(r,W,H,big){
+  const l=+r.l||0,w=+r.w||0,h=+r.h||0;if(!(l>0&&w>0&&h>0))return '';
+  const c=.866,s=.5,pd=big?34:3;
+  const k=Math.min((W-2*pd)/((l+w)*c),(H-2*pd)/(h+(l+w)*s));
+  const ox=pd+w*c*k+((W-2*pd)-(l+w)*c*k)/2,oy=pd+h*k+((H-2*pd)-(h+(l+w)*s)*k)/2;
+  const Pn=(x,y,z)=>[ox+(x-y)*c*k,oy+(x+y)*s*k-z*k];
+  const pts=a=>a.map(p=>Pn(...p).map(v=>v.toFixed(1)).join(',')).join(' ');
+  const poly=(a,f,ex)=>`<polygon points="${pts(a)}" fill="${f}"${ex||''}/>`;
+  const line=(p,q,cl)=>{const A=Pn(...p),B=Pn(...q);return `<line x1="${A[0].toFixed(1)}" y1="${A[1].toFixed(1)}" x2="${B[0].toFixed(1)}" y2="${B[1].toFixed(1)}" class="${cl}"/>`};
+  const gl=big?'gl':'gl s',hex=shadeOf(r)[1];
+  let g=poly([[0,0,0],[l,0,0],[l,0,h],[0,0,h]],r.pw?hex:'#d9d5cd')+poly([[0,0,0],[0,w,0],[0,w,h],[0,0,h]],r.pw?darken(hex,.16):'#c7c2b8');
+  const wt=tileOf(r.wt),th=wt?Math.min(+r.th||0,h):0;
+  if(th>0){g+=poly([[0,0,0],[l,0,0],[l,0,th],[0,0,th]],'#f3eee5')+poly([[0,0,0],[0,w,0],[0,w,th],[0,0,th]],'#ddd5c7');
+    const ta=wt.a/304.8,tb=wt.b/304.8;
+    if(ta*k*c>2.2&&tb*k>2.2){for(let x=ta;x<l-.01;x+=ta)g+=line([x,0,0],[x,0,th],gl);for(let y=ta;y<w-.01;y+=ta)g+=line([0,y,0],[0,y,th],gl);
+      for(let z=tb;z<th-.01;z+=tb)g+=line([0,0,z],[l,0,z],gl)+line([0,0,z],[0,w,z],gl)}}
+  const ft=tileOf(r.ft);
+  g+=poly([[0,0,0],[l,0,0],[l,w,0],[0,w,0]],ft?'#efe8dc':'#cfc9bf');
+  if(ft){const fa=ft.a/304.8,fb=ft.b/304.8;
+    if(fa*k*c>2.2&&fb*k*c>2.2){for(let x=fa;x<l-.01;x+=fa)g+=line([x,0,0],[x,w,0],gl);for(let y=fb;y<w-.01;y+=fb)g+=line([0,y,0],[l,y,0],gl)}}
+  const o=S.open,dh=Math.min(+o.dh||0,h),dw=+o.dw||0;
+  for(let i=0;i<(+r.d||0)&&dw>0;i++){const j=Math.floor(i/2);
+    if(i%2===0){const y1=w*.25+j*dw*1.4;if(y1+dw<=w)g+=poly([[0,y1,0],[0,y1+dw,0],[0,y1+dw,dh],[0,y1,dh]],'#8a6748')}
+    else{const x1=l*.08+j*dw*1.4;if(x1+dw<=l)g+=poly([[x1,0,0],[x1+dw,0,0],[x1+dw,0,dh],[x1,0,dh]],'#8a6748')}}
+  const nw=+r.n||0,ww=+o.ww||0,wh=Math.min(+o.wh||0,h*.6),sill=Math.max(0,Math.min(3,h-wh-.5));
+  if(nw&&ww>0&&ww*nw<l)for(let i=1;i<=nw;i++){const cx=l*i/(nw+1);g+=poly([[cx-ww/2,0,sill],[cx+ww/2,0,sill],[cx+ww/2,0,sill+wh],[cx-ww/2,0,sill+wh]],'#bfe2f4',` stroke="#ffffff" stroke-width="${big?1.5:.6}"`)}
+  g+=line([0,0,0],[0,0,h],'ed')+line([0,0,h],[l,0,h],'ed')+line([0,0,h],[0,w,h],'ed');
+  if(big){const cl=x=>Math.min(W-34,Math.max(34,x)),A=Pn(l/2,w,0),B=Pn(l,w/2,0),T=Pn(0,0,h);
+    g+=`<text x="${cl(A[0]).toFixed(1)}" y="${(A[1]+20).toFixed(1)}" text-anchor="middle" class="lb">${fin(toV(l,'len'))} ${LU()}</text>`+
+       `<text x="${cl(B[0]+14).toFixed(1)}" y="${(B[1]+20).toFixed(1)}" text-anchor="middle" class="lb">${fin(toV(w,'len'))} ${LU()}</text>`+
+       `<text x="${T[0].toFixed(1)}" y="${(T[1]-10).toFixed(1)}" text-anchor="middle" class="lb">${fin(toV(h,'len'))} ${LU()} high</text>`}
+  return g}
+
+function setK(id,txt){const el=$(id);if(el.textContent===txt)return;el.textContent=txt;el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump')}
+const pk=p=>p.list.map(([s,c])=>`${c} × ${s} L`).join(' + ')||'nothing';
+
+function roomItem(x,mode){
+  const r=x.r,sh=shadeOf(r),t=tileOf(r.ft),wt=tileOf(r.wt);
+  let ch;
+  if(mode==='paint')ch=[`<span><i class="dot" style="background:${sh[1]}"></i>${sh[0]}</span>`,`<span>${x.wall?`${nf(area(x.wall))} ${AU()} of wall`:'Walls not painted'}</span>`];
+  else ch=[`<span>${t?`${esc(t.name)}, ${sizeLbl(t)}`:'No floor tile'}</span>`,wt&&+r.th>0?`<span>Wall tile to ${fin(toV(+r.th,'len'))} ${LU()}</span>`:''];
+  return `<button type="button" class="rc" data-edit="${r.id}" data-mode="${mode}"><svg class="thumb" viewBox="0 0 64 64" aria-hidden="true">${iso(r,64,64,false)}</svg>
+  <span class="rt"><b>${esc(r.name)}</b><span class="rd">${fin(toV(x.l,'len'))} × ${fin(toV(x.w,'len'))} × ${fin(toV(+r.h||0,'len'))} ${LU()}</span><span class="chips">${ch.join('')}${x.warn?'<span class="wchip">Check sizes</span>':''}</span></span><span class="chev" aria-hidden="true">›</span></button>`}
+const emptyRooms='<div class="empty"><span><b>No rooms yet.</b> Tap Add room to start, or load the sample flat.</span><button type="button" class="btn" data-act="sample">Load sample flat</button></div>';
+
+function update(){
+  const R=calc();
+  setK('#kPaint',nf(R.paintL,1)+' L');setK('#kPrimer',S.primer.on?nf(R.primerL,1)+' L':'None');setK('#kPCost',rs(R.cPaint+R.cPrimer));
+  setK('#kBoxes',nf(R.boxes));setK('#kPcs',nf(R.pcs));setK('#kTCost',rs(R.cTile));
+  const cnt=S.rooms.length?`(${S.rooms.length})`:'';$('#rcountP').textContent=cnt;$('#rcountT').textContent=cnt;
+  $('#rlistP').innerHTML=R.rows.length?R.rows.map(x=>roomItem(x,'paint')).join(''):emptyRooms;
+  $('#rlistT').innerHTML=R.rows.length?R.rows.map(x=>roomItem(x,'tile')).join(''):emptyRooms;
+  let h=R.groups.map(g=>`<div class="cl"><span class="sd" style="background:${g.hex}"></span><span><b>${g.name}</b><small>${nf(area(g.a))} ${AU()} · ${nf(g.L,1)} L needed</small></span><span class="q">${pk(g.pk)}</span></div>`).join('');
+  if(S.primer.on&&R.primerL>0)h+=`<div class="cl"><span class="sd pr"></span><span><b>Primer</b><small>${nf(R.primerL,1)} L needed for all painted areas</small></span><span class="q">${pk(R.pr)}</span></div>`;
+  $('#shades').innerHTML=h||'<div class="cl"><span></span><span><b>Nothing to paint yet</b><small>Add a room and switch on its walls or ceiling.</small></span><span></span></div>';
+  R.tiles.forEach(x=>{const el=$('#tr-'+x.t.id);if(!el)return;
+    el.innerHTML=x.a?`<b>${nf(x.boxes)} boxes</b><span>${x.t.su==='mm'?'':mmLbl(x.t)+' · '}${nf(area(x.a))} ${AU()} + ${nf(+x.t.waste||0)}% = ${nf(x.pcs)} pieces at ${x.bx} per box${x.spare?`, ${x.spare} spare`:''}</span>`:
+      `<b>Not used yet</b><span>${x.t.su==='mm'?'':mmLbl(x.t)+' · '}Pick this tile for a room on this page.</span>`});
+  document.querySelectorAll('[data-chip]').forEach(b=>{const t=tileOf(b.dataset.t),z=CHIPS[+b.dataset.chip];b.setAttribute('aria-pressed',String(!!t&&Math.abs(t.a-z[2])<1&&Math.abs(t.b-z[3])<1))});
+  let s=R.groups.map(g=>`<div class="cl"><span class="sd" style="background:${g.hex}"></span><span><b>${g.name} paint</b><small>${nf(g.L,1)} L needed · ${rs(g.pk.tot*(+S.paint.rate||0))}</small></span><span class="q">${pk(g.pk)}</span></div>`).join('');
+  if(S.primer.on&&R.primerL>0)s+=`<div class="cl"><span class="sd pr"></span><span><b>Primer</b><small>${nf(R.primerL,1)} L needed · ${rs(R.cPrimer)}</small></span><span class="q">${pk(R.pr)}</span></div>`;
+  R.tiles.forEach(x=>{if(x.a)s+=`<div class="cl"><span class="sd tl"></span><span><b>${esc(x.t.name)}</b><small>${sizeLbl(x.t)} · ${nf(x.pcs)} pieces · ${rs(x.cost)}</small></span><span class="q">${nf(x.boxes)} boxes</span></div>`});
+  $('#shop').innerHTML=S.rooms.length?s+`<div class="cl tot"><b>Estimated material cost</b><span class="q">${rs(R.cost)}</span></div>`:'<div class="cl"><span></span><span><b>Nothing to buy yet</b><small>Add rooms on the Paint or Tiles page.</small></span><span></span></div>';
+  const c=v=>v>0.0001?nf(area(v),M()?1:0):'–',sum=f=>R.rows.reduce((t,x)=>t+f(x),0);
+  $('#tb').innerHTML=R.rows.map(x=>`<tr><td>${esc(x.r.name)}</td><td>${c(x.l*x.w)}</td><td>${c(x.wall)}</td><td>${c(x.ceil)}</td><td>${c(x.floor)}</td><td>${c(x.wtile)}</td><td>${c(x.skirt)}</td></tr>`).join('')||'<tr><td colspan="7">No rooms yet.</td></tr>';
+  $('#tf').innerHTML=R.rows.length?`<tr><td>Total</td><td>${c(sum(x=>x.l*x.w))}</td><td>${c(sum(x=>x.wall))}</td><td>${c(sum(x=>x.ceil))}</td><td>${c(sum(x=>x.floor))}</td><td>${c(sum(x=>x.wtile))}</td><td>${c(sum(x=>x.skirt))}</td></tr>`:'';
+  $('#tabNote').textContent=`Areas in ${AU()}, before wastage. Wall paint is the wall area less doors, windows and any tiled part.`;
+  if(sheet&&sheet.mode!=='add')sheetUpdate(R)}
+
+let sheet=null,lastId='';
+function openSheet(mode,id){sheet={mode,id};lastId=id||'';renderSheet();$('#sheetWrap').hidden=false;$('#sheet').focus({preventScroll:true})}
+function closeSheet(){if(!sheet)return;$('#sheetWrap').hidden=true;const m=sheet.mode==='tile'?'tile':'paint';sheet=null;ro.disconnect();
+  const back=lastId&&document.querySelector(`[data-edit="${lastId}"][data-mode="${m}"]`)||document.querySelector(`#p-${S.tab} [data-sheet]`);if(back)back.focus({preventScroll:true})}
+function renderSheet(){
+  const el=$('#sheet');if(!sheet)return;
+  if(sheet.mode==='add'){el.setAttribute('aria-label','Add a room');
+    el.innerHTML=`<div class="handle"></div><div class="shd"><h3>Add a room</h3><button type="button" class="ib" data-close aria-label="Close">×</button></div>
+    <div class="presets">${Object.keys(PRE).map(k=>{const p=PRE[k];return `<button type="button" class="pre" data-add="${k}"><span class="sd" style="background:${SHADES[p.col][1]}"></span><b>${NAMES[k]}</b><span>${fin(toV(p.l,'len'))} × ${fin(toV(p.w,'len'))} ${LU()}${p.wt?', tiled walls':''}</span></button>`}).join('')}</div>`;return}
+  const r=S.rooms.find(x=>x.id===sheet.id);if(!r){closeSheet();return}
+  const o='room:'+r.id,paint=sheet.mode==='paint';
+  el.setAttribute('aria-label',paint?'Room paint details':'Room tile details');
+  const body=paint?
+    `<div class="grp" style="padding:12px"><div class="swatches" role="group" aria-label="Wall colour">${SHADES.map((s,i)=>`<button type="button" class="swc" data-col="${i}" aria-pressed="${r.col===i}" aria-label="${s[0]}" style="background:${s[1]}"></button>`).join('')}</div><p class="mini" id="colName" style="margin-top:10px">Wall colour: <b>${shadeOf(r)[0]}</b></p></div>
+    <div class="g3">${num(o,'l','Length','len')}${num(o,'w','Width','len')}${num(o,'h','Height','len')}</div>
+    <div class="grp">${rowStep(o,'d','Doors')}${rowStep(o,'n','Windows')}${rowSw(o,'pw','Paint walls')}${rowSw(o,'pc','Paint ceiling')}</div>`:
+    `<div class="g3">${num(o,'l','Length','len')}${num(o,'w','Width','len')}${num(o,'h','Height','len')}</div>
+    <div class="grp sqg">${rowSel(o,'ft','Floor tiles',tileOpts(r.ft))}${rowSel(o,'wt','Wall tiles',tileOpts(r.wt))}${rowNum(o,'th','Tiled height','len')}${rowStep(o,'d','Doors')}</div>`;
+  el.innerHTML=`<div class="handle"></div>
+  <div class="shd"><input type="text" id="${r.id}-name" aria-label="Room name" data-o="${o}" data-k="name" value="${esc(r.name)}"><button type="button" class="ib" data-close aria-label="Close">×</button></div>
+  <div class="pic${paint?'':' sqp'}"><svg id="pic" role="img" aria-label="3D view of this room"></svg></div>
+  ${body}
+  <p class="warn" id="w-sheet" hidden></p><p class="mini" id="roomSum"></p>
+  <div class="sheet-foot"><button type="button" class="btn danger" data-del="${r.id}">Delete room</button><button type="button" class="btn pri" data-close>Done</button></div>`;
+  ro.disconnect();ro.observe($('#pic'));sheetUpdate(calc())}
+function sheetUpdate(R){
+  const x=R.rows.find(y=>y.r.id===sheet.id);if(!x)return;
+  const w=$('#w-sheet');w.textContent=x.warn;w.hidden=!x.warn;
+  const L=a=>S.paint.cov>0?nf(a*(+S.paint.coats||0)/S.paint.cov,1):'0',p=[];
+  if(sheet.mode==='paint'){if(x.wall)p.push(`Walls ${nf(area(x.wall))} ${AU()}, about ${L(x.wall)} L of ${shadeOf(x.r)[0]}.`);if(x.ceil)p.push(`Ceiling ${nf(area(x.ceil))} ${AU()}, about ${L(x.ceil)} L of ceiling white.`)}
+  else{if(x.floor)p.push(`Floor ${nf(area(x.floor))} ${AU()}.`);if(x.skirt)p.push(`Skirting ${nf(area(x.skirt),1)} ${AU()}.`);if(x.wtile)p.push(`Wall tiles ${nf(area(x.wtile))} ${AU()}.`)}
+  $('#roomSum').textContent=p.join(' ')||(sheet.mode==='paint'?'Nothing to paint in this room yet.':'No tiles picked for this room yet.');
+  drawPic()}
+function drawPic(){const s=$('#pic');if(!s||!sheet||sheet.mode==='add')return;const r=S.rooms.find(x=>x.id===sheet.id);if(!r)return;
+  const W=s.clientWidth,H=s.clientHeight;if(!W)return;
+  s.innerHTML=iso(r,W,H,true)||`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="lb">Enter length, width and height</text>`}
+
+function goTab(t){S.tab=t;save();$('#app').dataset.page=t;
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===t)));
+  document.querySelectorAll('.pane').forEach(p=>{p.hidden=p.id!=='p-'+t});$('#scr').scrollTop=0}
+function listText(){
+  const R=calc(),L=[`Paint and tile list, ${S.rooms.length} rooms`];
+  R.groups.forEach(g=>L.push(`${g.name} paint: ${nf(g.L,1)} L. Buy ${pk(g.pk)}.`));
+  if(S.primer.on&&R.primerL>0)L.push(`Primer: ${nf(R.primerL,1)} L. Buy ${pk(R.pr)}.`);
+  R.tiles.forEach(x=>{if(x.a)L.push(`${x.t.name}, ${sizeLbl(x.t)}: ${x.boxes} boxes (${x.pcs} pieces incl. ${x.t.waste}% wastage).`)});
+  L.push(`Estimated material cost: ${rs(R.cost)}.`);
+  return L.join('\n')}
+function copy(){
+  const t=listText(),btn=$('#copy');
+  const fallback=()=>{const ta=$('#copyTxt');ta.value=t;ta.hidden=false;ta.focus();ta.select();btn.textContent='Text selected below. Copy it.'};
+  if(!navigator.clipboard){fallback();return}
+  navigator.clipboard.writeText(t).then(()=>{btn.textContent='Copied';setTimeout(()=>{btn.textContent='Copy shopping list'},1800)}).catch(fallback)}
+let snap=null,tt=0;
+function toast(msg){$('#toastMsg').textContent=msg;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('#toast').hidden=true;snap=null},7000)}
+function formsKeep(){const a=document.activeElement,id=a&&a.id;renderForms();if(id){const el=document.getElementById(id);if(el)el.focus({preventScroll:true})}}
+
+document.addEventListener('input',e=>{
+  const t=e.target;if(!t.dataset||!t.dataset.o)return;
+  const obj=get(t.dataset.o),k=t.dataset.k;if(!obj)return;
+  if(k==='w0'||k==='h0'){const v=parseFloat(t.value);obj[k]=isFinite(v)&&v>=0?v:0;obj.a=obj.w0*SU[obj.su];obj.b=obj.h0*SU[obj.su];save();update();return}
+  if(k==='su'){const u=t.value;obj.w0=+(obj.a/SU[u]).toFixed(2);obj.h0=+(obj.b/SU[u]).toFixed(2);obj.su=u;save();formsKeep();update();return}
+  if(t.type==='checkbox')obj[k]=t.checked?1:0;
+  else if(t.tagName==='SELECT'||t.type==='text')obj[k]=t.value;
+  else{const v=parseFloat(t.value);obj[k]=isFinite(v)&&v>=0?fromV(v,t.dataset.u):0}
+  save();update()});
+document.addEventListener('click',e=>{
+  if(e.target.id==='sheetWrap'){closeSheet();return}
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.tab){goTab(d.tab);return}
+  if(d.unit){S.unit=d.unit;save();renderForms();if(sheet)renderSheet();update();return}
+  if(d.sheet==='add'){lastId='';openSheet('add');return}
+  if(d.edit){openSheet(d.mode,d.edit);return}
+  if('close' in d){closeSheet();return}
+  if(d.add){const nm=NAMES[d.add],k=S.rooms.filter(r=>r.name.startsWith(nm)).length,r=mk(d.add,`${nm} ${k+1}`);
+    S.rooms.push(r);save();update();sheet={mode:S.tab==='tiles'?'tile':'paint',id:r.id};lastId=r.id;renderSheet();$('#sheet').focus({preventScroll:true});return}
+  if(d.col){const r=S.rooms.find(x=>x.id===sheet.id);if(!r)return;r.col=+d.col;save();
+    document.querySelectorAll('[data-col]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#colName').innerHTML=`Wall colour: <b>${shadeOf(r)[0]}</b>`;update();return}
+  if(d.chip){const t=tileOf(d.t),z=CHIPS[+d.chip];if(!t)return;t.w0=z[0];t.h0=z[1];t.su='in';t.a=z[2];t.b=z[3];t.box=pcsGuess(t.a,t.b);save();formsKeep();update();return}
+  if(d.step){const obj=get(d.o);if(!obj)return;obj[d.k]=Math.max(0,Math.round((+obj[d.k]||0)+(+d.step)));
+    const out=document.getElementById(idOf(d.o,d.k));if(out)out.textContent=nf(obj[d.k]);save();update();return}
+  if(d.del){const r=S.rooms.find(x=>x.id===d.del);if(!r)return;snap=JSON.stringify(S);lastId='';closeSheet();
+    S.rooms=S.rooms.filter(x=>x!==r);save();update();toast(`Removed ${r.name}`);return}
+  if(d.act==='sample'){snap=JSON.stringify(S);const tab=S.tab;S=sample();S.tab=tab;save();renderForms();update();toast('Loaded the sample flat');return}
+  if(d.act==='clear'){if(!S.rooms.length)return;snap=JSON.stringify(S);S.rooms=[];save();update();toast('Cleared all rooms');return}
+  if(d.act==='undo'){if(snap){S=JSON.parse(snap);snap=null;save();renderForms();update();goTab(S.tab)}$('#toast').hidden=true;return}
+  if(d.act==='copy'){copy();return}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet)closeSheet()});
+
+const ro=new ResizeObserver(()=>drawPic());
+renderForms();update();goTab(S.tab);
+}
+</script>
+</body>
+</html>
