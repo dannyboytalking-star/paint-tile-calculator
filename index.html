@@ -6,6 +6,7 @@
 <title>Paint and Tile Quantity Calculator</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="brand/icon.png">
+<meta name="claude:search" content="A mobile app prototype with one page for paint and one for tiles. Pick a paint colour and tap rooms to paint them, add rooms with sizes, doors and windows, and choose tile sizes like 12 x 12 inches or type your own. It works out litres of paint per colour, boxes of tile with wastage, and a material cost. Crimson top bar with a logo, paint page with colourful splashes, tile page with square mosaics, 3D room previews and a small banner ad slot. Also called a paint estimator or tile box calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&display=swap">
@@ -127,6 +128,15 @@ select.sel.sm{width:70px;max-width:none}
 .q{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
 .cl.tot{grid-template-columns:minmax(0,1fr) auto;background:var(--indigo);color:#fff}
 .cl.tot .q{font-size:26px;font-stretch:78%}
+.pick{padding:14px;display:grid;gap:12px}
+.rchips{display:flex;flex-wrap:wrap;gap:8px}
+.rch{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-weight:650;font-size:15px;cursor:pointer}
+.rch:hover{border-color:var(--acc)}
+.rch .dot{width:18px;height:18px}
+.rch .dot.np{background:transparent!important;border:2px dashed var(--mute)}
+.rch[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.rch[aria-pressed=true]::after{content:"\2713";font-weight:800}
+.pick .btn{justify-self:start}
 .soon{margin-top:22px;padding:14px 16px;border:2px dashed var(--line);border-radius:22px;display:grid;gap:2px}
 .soon span{color:var(--mute);font-size:14px}
 .tcard{display:grid;gap:8px;margin-bottom:22px}
@@ -199,7 +209,7 @@ th{font-size:13px;color:var(--mute);font-weight:600}tfoot td{font-weight:800;bor
     <h1>Paint and tile quantity calculator</h1>
     <p>Measure each room once. One page works out paint, one works out tiles, and the list puts both together with a cost.</p>
     <ul class="facts">
-      <li><b>Paint</b><span>Pick a colour for each room. Litres and cans per colour, primer and cost.</span></li>
+      <li><b>Paint</b><span>Pick a colour and tap rooms to paint them. Litres and cans per colour, primer and cost.</span></li>
       <li><b>Tiles</b><span>Common sizes like 12 × 12 or 10 × 20 inches, or type your own. Boxes, pieces and skirting.</span></li>
       <li><b>List</b><span>One shopping list to copy, and a room-by-room table.</span></li>
       <li><b>Ad slot</b><span>One 320 × 50 banner above the tab bar, marked Ad.</span></li>
@@ -228,6 +238,13 @@ th{font-size:13px;color:var(--mute);font-weight:600}tfoot td{font-weight:800;bor
               <div><div class="kn" id="kPrimer">0 L</div><div class="kl">primer</div></div>
               <div><div class="kn" id="kPCost">₹0</div><div class="kl">paint and primer cost</div></div>
             </div>
+          </div>
+          <div class="sh"><h3>Pick a colour</h3></div>
+          <div class="grp pick">
+            <div class="swatches" id="brush" role="group" aria-label="Colour to paint with"></div>
+            <p class="mini" id="brushName"></p>
+            <div class="rchips" id="rchips"></div>
+            <button type="button" class="btn" data-act="paintall" id="paintAll">Paint every room</button>
           </div>
           <div class="sh"><h3>Colours to buy</h3></div>
           <div class="grp" id="shades"></div>
@@ -323,7 +340,7 @@ const PRE={
 let seq=0;
 const uid=()=>'r'+Date.now().toString(36)+(seq++);
 const mk=(type,name,over)=>({id:uid(),name,...PRE[type],...(over||{})});
-function sample(){return{unit:'ft',tab:'paint',
+function sample(){return{unit:'ft',tab:'paint',brush:1,
   rooms:[mk('Living','Living and dining'),mk('Bedroom','Bedroom 1',{l:13}),mk('Bedroom','Bedroom 2',{w:10,col:6}),mk('Kitchen','Kitchen'),mk('Bathroom','Bathroom 1'),mk('Bathroom','Bathroom 2',{l:7,col:8})],
   paint:{coats:2,cov:120,rate:350},primer:{on:1,coats:1,cov:100,rate:180},
   open:{dw:3,dh:7,ww:4,wh:4},sk:{on:1,h:1/3},
@@ -336,6 +353,7 @@ if(!S||!Array.isArray(S.rooms)||!Array.isArray(S.tiles)||!S.paint)S=sample();
 S.rooms.forEach((r,i)=>{if(typeof r.col!=='number')r.col=[1,5,6,2,0,8][i%6]});
 S.tiles.forEach(t=>{if(!SU[t.su]){t.su='mm';t.w0=t.a;t.h0=t.b}});
 if(!['paint','tiles','list'].includes(S.tab))S.tab='paint';
+if(!SHADES[S.brush])S.brush=1;
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const M=()=>S.unit==='m';
 const F={len:[1,.3048],cov:[1,1/10.7639],rate:[1,10.7639],sk:[12,304.8],n:[1,1],lit:[1,1],pct:[1,1]};
@@ -382,6 +400,7 @@ $('#splash').innerHTML=[[150,72,46,1,3],[94,130,26,3,7],[196,142,30,4,11],[192,2
 
 function renderForms(){
   document.querySelectorAll('[data-unit]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.unit===S.unit)));
+  $('#brush').innerHTML=SHADES.map((s,i)=>`<button type="button" class="swc" data-brush="${i}" aria-pressed="${S.brush===i}" aria-label="${s[0]}" style="background:${s[1]}"></button>`).join('');
   $('#sizes').innerHTML=rowNum('open','dw','Door width','len')+rowNum('open','dh','Door height','len')+rowNum('open','ww','Window width','len')+rowNum('open','wh','Window height','len');
   $('#paintSet').innerHTML=rowStep('paint','coats','Coats')+rowNum('paint','cov','Coverage per coat','cov')+rowNum('paint','rate','Rate','lit');
   $('#primerSet').innerHTML=rowSw('primer','on','Include primer')+rowStep('primer','coats','Coats')+rowNum('primer','cov','Coverage per coat','cov')+rowNum('primer','rate','Rate','lit');
@@ -483,6 +502,10 @@ function update(){
   const cnt=S.rooms.length?`(${S.rooms.length})`:'';$('#rcountP').textContent=cnt;$('#rcountT').textContent=cnt;
   $('#rlistP').innerHTML=R.rows.length?R.rows.map(x=>roomItem(x,'paint')).join(''):emptyRooms;
   $('#rlistT').innerHTML=R.rows.length?R.rows.map(x=>roomItem(x,'tile')).join(''):emptyRooms;
+  const bs=SHADES[S.brush]||SHADES[0];
+  $('#brushName').innerHTML=`<b>${bs[0]}</b> · tap a room to paint its walls`;
+  $('#rchips').innerHTML=S.rooms.map(r=>{const sh=shadeOf(r),on=!!r.pw&&r.col===S.brush;return `<button type="button" class="rch" id="rch-${r.id}" data-paint="${r.id}" aria-pressed="${on}" aria-label="${esc(r.name)}, now ${r.pw?sh[0]:'not painted'}. Paint it ${bs[0]}"><i class="dot${r.pw?'':' np'}" style="background:${sh[1]}"></i>${esc(r.name)}</button>`}).join('')||'<span class="mini">Add a room first.</span>';
+  const pa=$('#paintAll');pa.textContent=`Paint every room ${bs[0]}`;pa.hidden=!S.rooms.length;
   let h=R.groups.map(g=>`<div class="cl"><span class="sd" style="background:${g.hex}"></span><span><b>${g.name}</b><small>${nf(area(g.a))} ${AU()} · ${nf(g.L,1)} L needed</small></span><span class="q">${pk(g.pk)}</span></div>`).join('');
   if(S.primer.on&&R.primerL>0)h+=`<div class="cl"><span class="sd pr"></span><span><b>Primer</b><small>${nf(R.primerL,1)} L needed for all painted areas</small></span><span class="q">${pk(R.pr)}</span></div>`;
   $('#shades').innerHTML=h||'<div class="cl"><span></span><span><b>Nothing to paint yet</b><small>Add a room and switch on its walls or ceiling.</small></span><span></span></div>';
@@ -577,12 +600,15 @@ document.addEventListener('click',e=>{
     S.rooms.push(r);save();update();sheet={mode:S.tab==='tiles'?'tile':'paint',id:r.id};lastId=r.id;renderSheet();$('#sheet').focus({preventScroll:true});return}
   if(d.col){const r=S.rooms.find(x=>x.id===sheet.id);if(!r)return;r.col=+d.col;save();
     document.querySelectorAll('[data-col]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));$('#colName').innerHTML=`Wall colour: <b>${shadeOf(r)[0]}</b>`;update();return}
+  if(d.brush){S.brush=+d.brush;save();document.querySelectorAll('[data-brush]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update();return}
+  if(d.paint){const r=S.rooms.find(x=>x.id===d.paint);if(!r)return;r.col=S.brush;r.pw=1;save();update();const el=document.getElementById('rch-'+r.id);if(el)el.focus({preventScroll:true});return}
   if(d.chip){const t=tileOf(d.t),z=CHIPS[+d.chip];if(!t)return;t.w0=z[0];t.h0=z[1];t.su='in';t.a=z[2];t.b=z[3];t.box=pcsGuess(t.a,t.b);save();formsKeep();update();return}
   if(d.step){const obj=get(d.o);if(!obj)return;obj[d.k]=Math.max(0,Math.round((+obj[d.k]||0)+(+d.step)));
     const out=document.getElementById(idOf(d.o,d.k));if(out)out.textContent=nf(obj[d.k]);save();update();return}
   if(d.del){const r=S.rooms.find(x=>x.id===d.del);if(!r)return;snap=JSON.stringify(S);lastId='';closeSheet();
     S.rooms=S.rooms.filter(x=>x!==r);save();update();toast(`Removed ${r.name}`);return}
   if(d.act==='sample'){snap=JSON.stringify(S);const tab=S.tab;S=sample();S.tab=tab;save();renderForms();update();toast('Loaded the sample flat');return}
+  if(d.act==='paintall'){if(!S.rooms.length)return;snap=JSON.stringify(S);S.rooms.forEach(r=>{r.col=S.brush});save();update();toast(`Painted every room ${SHADES[S.brush][0]}`);return}
   if(d.act==='clear'){if(!S.rooms.length)return;snap=JSON.stringify(S);S.rooms=[];save();update();toast('Cleared all rooms');return}
   if(d.act==='undo'){if(snap){S=JSON.parse(snap);snap=null;save();renderForms();update();goTab(S.tab)}$('#toast').hidden=true;return}
   if(d.act==='copy'){copy();return}});
